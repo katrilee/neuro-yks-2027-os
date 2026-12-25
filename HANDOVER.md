@@ -30,7 +30,8 @@ Kullanıcı bu dosyayı verdiğinde sırasıyla şu adımları uygula:
 
 2. **Kişiselleştirme Görüşmesi Yap (Bölüm 3)**
    - **Varsayım yapma, şablon hedef veya kaynak uydurma.**
-   - Bölüm 3'teki soruları kullanıcıya samimi, kısa ve cevaplaması kolay biçimde sor (tek seferde veya 2 kısa tur halinde).
+   - **ZORUNLU — Hardcoded Kaynakları Tamamen Es Geç:** `vault/curriculum.json`, `vault/master_plan.json`, `vault/profile.json` veya başka herhangi bir şablon dosyada önceden yazılı duran kitap, yayınevi, fasikül, deneme, video kanalı veya platform isimlerinin tamamı **sadece örnektir**. Öğrencide bunlar varmış gibi **asla** davranma; tümünü sil/değiştir ve **yalnızca öğrencinin sohbet sırasında bizzat söylediği kaynakları** (hiç kitap belirtmediyse yayınevsiz genel konu başlıklarını) kullan!
+   - Bölüm 3'teki soruları kullanıcıya samimi, kısa ve cevaplaması kolay biçimde sor (tek seferde değil, kısa turlar halinde).
 
 3. **Sistemi Sıfırdan Öğrenciye Göre Çiz (Bölüm 4)**
    - `vault/profile.json` → Öğrencinin adı (Saga haritasındaki piyonda görünür), sınav yılı/alanı, hedef sıralama/netleri, güçlü/zayıf yönleri, günlük rutini, kaynak envanteri (`resources`), koç üslubu tercihi (`coach_persona`).

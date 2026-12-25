@@ -49,9 +49,16 @@ Kurulum kuralları:
    verdiğim cevapları kısaca özetleyip beni teşvik ederek bir sonraki tura geç.
 3. Cevaplarıma göre vault/*.json dosyalarımı (6 aylık 7 biyomlu master_plan,
    müfredat, ilk 14 günlük denge programı, sınav takvimim, ödül dükkanım,
-   deneme & çıkmış sorular merdivenim) ve .agents/rules/neuro-yks-coach.md
-   kuralımı sıfırdan oluştur.
-4. "python app/engine.py brief" ile doğrula, ardından Web OS panelini başlat
+   deneme planım) ve .agents/rules/neuro-yks-coach.md kuralımı sıfırdan oluştur.
+4. **ÖNEMLİ — ESKİ / HARDCODED KAYNAKLARI TAMAMEN ES GEÇ:**
+   Şablon JSON dosyalarında (vault/curriculum.json, master_plan.json,
+   profile.json vb.) önceden yazılı duran hiçbir kitap, yayınevi, fasikül,
+   PDF, deneme veya platformu (MEBİ, 3 Adım, 345, Orbital, Orijinal,
+   Biyotik, Hız ve Renk, Kenan Kara, 3D, Bilgi Sarmal vb.) bende varmış
+   gibi kullanma! Tamamını sil/değiştir; yalnızca sana sohbet sırasında
+   bizzat söylediğim kaynakları (veya kitap adı vermediysem genel konu
+   etiketlerini) kullan.
+5. "python app/engine.py brief" ile doğrula, ardından Web OS panelini başlat
    (http://127.0.0.1:8727) ve bugünün ilk küçük görevini göster!
 ```
 
@@ -80,7 +87,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **1. "Konu Bitirme → 70 Gün Deneme"** | Tüm ana konular sınava ~70 gün kala (`ör. 10 Nisan`) %100 kapanır; son 10 hafta saf deneme + hata kapatma olur. | *"Konuyu biliyorum ama yetiştiremiyorum"* sendromunu bitirir. |
 | **2. Sınav Takvimi Önceliği** | 12. sınıf öğrencisiysen 2. yazılı tarihlerin (`Fizik → Biyo → Kimya → Mat` gibi) doğrudan günlük programa işlenir; her ders kendi sınavından 1–2 gün önce zirve yapar. | Okul yazılısı (OBP!) ile YKS birbirini baltalamaz, birbirini besler. |
-| **3. 3 Adım Deneme Merdiveni + ÖSYM Kilidi** | Ücretsiz resmi **MEBİ** kaynakları varsa: `1. Adım (5+5)` tanı/oturtma → `2. Adım (5+5)` tempo → `3. Adım (5+5)` final. **2018–2022** çıkmışlar ünite kapanış pasaportu olur; **son 4 yıl (`2023–2026`) gerçek ÖSYM soruları Mayıs'a kadar kilitli tutulur!** | Gerçek sınav provasını konular boşken erken yakmazsın. |
+| **3. Kademeli Deneme Merdiveni** | Elindeki denemeleri (hangi yayınevi olursa olsun) **kolay/tanı → orta/tempo → zor/final** şeklinde 3 aşamaya ayır; gerçek ÖSYM çıkmış sorularını ise son 1–2 aya sakla. | Zor/gerçek sınav provasını konular boşken erken yakmazsın. |
 | **4. Günde Maks `1` Sıkıcı Mikro Doz** | Rutin tekrar / sözel / TYT mikro testleri günde en fazla **1 adet** (`15–20 dk`). Ana derste odaklı tek blok. | Dikkati dağıtmadan en yüksek net/saat (`ROI`) getirisi sağlar. |
 | **5. Yeni Konuda "2 Sayfa/Gün" Kalkanı** | İlk kez öğrenilen ağır konularda tek güne 8–10 sayfa yığılmaz; `2 sayfa/gün` bölünür. | *"Başlayamadım, 30 dakikada 1 sayfa zor çözdüm"* çöküşünü önler. |
 | **6. Anti-Hoarding (Kaynak İstiflememe)** | Her derse **1 ana soru bankası + 1 deneme hattı**. Yeni PDF/kitap indirmek belirli bir tarihe kadar kilitlenir. | *"Bir kitap daha indireyim"* erteleme dopaminini keser. |
@@ -125,10 +132,11 @@ python app/server.py --no-browser
 
 ### Davranış Kuralları (AI Asistanı Kesinlikle Uysun)
 1. **Tur tur ilerle:** 4 turun **her birinde yalnızca 1 tur** sor (3–4 kısa soru). Kullanıcı yanıtladıktan sonra cevabını **1–2 cümleyle kutla / normalleştir** (*"Harika bir başlangıç noktası!"*, *"Bu netlerden ilk X bine çıkmak çok gerçekçi çünkü..."*) ve bir sonraki tura geç.
-2. **Tahmin yürütme, boş veri uydurma:** Öğrenci bilmiyorsa *"sorun değil, ilk haftayı tanı haftası yapalım"* de.
-3. **Kötü güne göre planla:** *"Günde 8 saat"* değil, *"kötü bir günde bile tutabileceğin süre"* üzerinden başla; 5 gün tutarsa `+0.5 sa` artır.
-4. **Hemen ilk küçük zaferi ver:** Kurulum biter bitmez ekranda **tamamlanabilir 1 küçük görev** (`15–30 dk`) hazır olsun ki kullanıcı ilk XP'sini aynı gün kazansın!
-5. **Enerji modu yasağı:** `Survival / Steady / Rush` gibi kafa karıştıran etiketler kullanma; tek sade günlük düzen kur.
+2. **Önceden yazılı (hardcoded) kaynakları KESİNLİKLE es geç:** Şablon `vault/*.json` dosyalarında kalan örnek yayınevi, kitap, fasikül, deneme, video kanalı veya platform isimlerinin tamamı **yer tutucudur**. Hiçbirini öğrencide varmış gibi plana koyma, önerme veya kopyalama — hepsini silip öğrencinin bizzat söylediği kaynaklarla (veya *"henüz kaynağım yok"* derse genel konu başlıklarıyla) değiştir!
+3. **Tahmin yürütme, boş veri uydurma:** Öğrenci bilmiyorsa *"sorun değil, ilk haftayı tanı haftası yapalım"* de.
+4. **Kötü güne göre planla:** *"Günde 8 saat"* değil, *"kötü bir günde bile tutabileceğin süre"* üzerinden başla; 5 gün tutarsa `+0.5 sa` artır.
+5. **Hemen ilk küçük zaferi ver:** Kurulum biter bitmez ekranda **tamamlanabilir 1 küçük görev** (`15–30 dk`) hazır olsun ki kullanıcı ilk XP'sini aynı gün kazansın!
+6. **Enerji modu yasağı:** `Survival / Steady / Rush` gibi kafa karıştıran etiketler kullanma; tek sade günlük düzen kur.
 
 ### 💬 4 Turluk Tanışma & Kurulum Akışı
 
@@ -143,7 +151,7 @@ python app/server.py --no-browser
 *Geçiş: Hedefi öv, "Şimdi haritadaki gerçek başlangıç noktamızı çizelim — düşük net yazmaktan hiç çekinme, veri ne kadar dürüstse plan o kadar hızlı zıplatır."*
 1. **En son TYT ve AYT deneme netlerin yaklaşık kaç?** *(Ders ders hatırladığın kadarıyla; hiç deneme çözmediysen sıfır noktasından tanı denemesi koyarız.)*
 2. **Severek çözdüğün 2 ders** ve **elinin gitmediği / ertelediğin 2 ders** hangileri?
-3. **Elinde hangi kaynaklar var?** *(Basılı soru bankaları, PDF'ler, MEBİ/3 Adım denemeleri, takip ettiğin YouTube oynatma listeleri.)*
+3. **Elinde hangi kaynaklar var?** *(Basılı soru bankaları, denemeler, fasiküller, PDF'ler veya takip ettiğin YouTube oynatma listeleri — **sadece gerçekten sahip olduklarını** yaz.)*
 4. **PDF kitap kullanıyorsan** sayfa kayması olan (`PDF ≠ basılı sayfa`) bildiğin bir kitap var mı? *(Varsa görevlere `PDF s. X (Kitap s. Y)` diye ikisini de yazacağım.)*
 
 #### Tur 3 — Tempo, Dikkat & 6 Kalkanın Ayarı
@@ -166,9 +174,9 @@ python app/server.py --no-browser
 
 ### ✅ Tur 4 Bitince AI Asistanının Yapacağı Otomatik İşler (6 Aylık Çıktı)
 
-1. **`vault/profile.json`** → İsim, alan, hedef net/sıralama, kaynak envanteri, okul/yazılı takvimi (`written_exams_2`), `mebi_exam_ladder` kuralları, `coach_persona`.
-2. **`vault/curriculum.json`** → Alanına uygun ders/konu ağacı, `roi` puanları, başlangıç ilerleme `%`'leri ve `boss_fights` *(önemli: `topic.boss` bool değil dict olmalı — bkz. [HANDOVER.md](HANDOVER.md#4-vaultjson-şema-referansı-hızlı-rehber))*.
-3. **`vault/master_plan.json`** → Sınav tarihine kadar **7 biyom (`z0`–`z6`)**, **28 saga taşı (`st_01`–`st_28`)**, aylık net hedefleri, `topics_finish_date` (`~70 gün deneme maratonu`), varsa **30 denemelik `MEBİ 3 Adım` + `2023–2026` ÖSYM kilit merdiveni**.
+1. **`vault/profile.json`** → İsim, alan, hedef net/sıralama, **yalnızca öğrencinin söylediği** kaynak envanteri, okul/yazılı takvimi (`written_exams_2`), `coach_persona`.
+2. **`vault/curriculum.json`** → Alanına uygun ders/konu ağacı, `roi` puanları, başlangıç ilerleme `%`'leri ve `boss_fights` *(şablondaki eski yayınevi/kitap isimlerini temizleyip tamamen öğrencinin kaynaklarıyla değiştir; önemli: `topic.boss` bool değil dict olmalı — bkz. [HANDOVER.md](HANDOVER.md#4-vaultjson-şema-referansı-hızlı-rehber))*.
+3. **`vault/master_plan.json`** → Sınav tarihine kadar **7 biyom (`z0`–`z6`)**, **28 saga taşı (`st_01`–`st_28`)**, aylık net hedefleri, `topics_finish_date` (`~70 gün deneme maratonu`) ve **öğrencinin kendi denemelerine göre** kademeli deneme planı. *(Şablonda kalan tüm eski kitap/platform adlarını temizle!)*
 4. **`vault/daily_schedule.json` + `vault/sprint.json`** → Bugünden itibaren **ilk 14 günlük** dengeli program *(ikisini her zaman senkron tut! `sprint.json["missions"]` bugünün görevleriyle birebir eşleşmeli)*:
    - Mükerrer `mission_id` = `0`
    - Günde maks `1` sıkıcı/rutin mikro doz
@@ -272,12 +280,6 @@ Hayır. Bu <code>github_release</code> sürümü temiz (fresh) şablondur; kişi
 <summary><b>Windows PowerShell'de dikkat edilecek bir şey var mı?</b></summary>
 Komut zincirinde <code>&&</code> yerine <code>;</code> kullan. <code>app/server.py</code> veya <code>app/engine.py</code> içinde kod değişikliği yaparsan sunucuyu yeniden başlatman yeterlidir; yalnızca JSON değişikliklerinde 3 saniye içinde tarayıcıya kendiliğinden yansır.
 </details>
-
----
-
-## 📚 Ücretsiz Resmi Kaynak Önerisi
-- **[MEBİ (`mebi.eba.gov.tr/kitaplar`)](https://mebi.eba.gov.tr/kitaplar)** — Klasik 9–12 müfredat uyumlu **3 Adım Deneme Sınavları (15 TYT + 15 AYT)** ve **2018–2026 Konu Bazlı Çıkmış Sorular** (tamamı ücretsiz & cevap anahtarlı).  
-  *İpucu: 2018–2022 çıkmışları ünite kapanışlarında, **2023–2026** son 4 yıl sorularını ise sınava son 1–2 ay kala gerçek prova olarak sakla!*
 
 ---
 
