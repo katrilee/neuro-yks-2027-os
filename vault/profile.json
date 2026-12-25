@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0",
+  "system_name": "NEURO-YKS 2027 OS",
+  "created_at": "",
+  "student": {
+    "name": "ADAY",
+    "target_exam": "2027 YKS",
+    "exam_date": "2027-06-19",
+    "track": "SAY",
+    "curriculum_rule": "Klasik 9–12. sınıf MEB müfredatı (Türkiye Yüzyılı Maarif Modeli hariç).",
+    "target_rank_band": "AI kurulumda doldurulacak",
+    "target_tyt_net": 95,
+    "target_ayt_net": 65,
+    "baseline_tyt_band": "",
+    "baseline_tyt_est": 0,
+    "baseline_ayt_band": "",
+    "baseline_ayt_est": 0,
+    "obp": 0,
+    "pwa_url": "",
+    "daily_routine": "",
+    "coach_persona": "Analitik Stratejist + Samimi Partner (kısa, net, sıfır suçluluk)",
+    "strengths": [],
+    "priority_gaps": []
+  },
+  "adhd_profile": {
+    "dopamine_engines": [
+      "2 dakikalık mikro başlangıç (Kıvılcım)",
+      "Oyunlaştırma (XP, Seviye, Nöro-Kredi, Boss HP)",
+      "Görsel işlem tahtası ve kısa slayt anlatımları",
+      "Suçluluksuz zamanlı ödül dükkanı"
+    ],
+    "barriers": [
+      "Başlama duvarı",
+      "Tekdüzelikten sıkılma",
+      "Mükemmeliyetçilik / ya hep ya hiç",
+      "Yanlış sonrası tilt",
+      "Hiperodak sonrası çöküş",
+      "Telefon / dijital kaybolma"
+    ]
+  },
+  "resources": {},
+  "gamification": {
+    "level": 1,
+    "xp": 0,
+    "total_xp": 0,
+    "xp_to_next_level": 250,
+    "rank_title": "Çaylak Stratejist",
+    "streak_days": 0,
+    "longest_streak": 0,
+    "last_active_date": null,
+    "streak_freeze_tokens": 0,
+    "phone_lock_active": false,
+    "daily_load": {
+      "date": "",
+      "points": 0,
+      "cap": 100,
+      "smart_brake_used": false,
+      "spark_completed_today": false,
+      "day_saved": false
+    },
+    "stats": {
+      "total_focus_minutes": 0,
+      "total_questions": 0,
+      "total_correct": 0,
+      "total_wrong": 0,
+      "total_sessions": 0,
+      "total_sparks": 0,
+      "total_mistakes_looted": 0,
+      "total_mistakes_defeated": 0,
+      "smart_brakes_pulled": 0
+    },
+    "badges": [
+      {
+        "id": "os_calibrated",
+        "name": "Sistem Kalibre",
+        "icon": "🧭",
+        "description": "NEURO-YKS 2027 OS kuruldu ve 6 ADHD kalkanı devreye alındı.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "first_spark",
+        "name": "Duvar Kıran",
+        "icon": "⚡",
+        "description": "İlk 2 Dakikalık Kıvılcım oturumunu tamamlayarak başlama duvarını yıktın.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "day_one_saved",
+        "name": "İlk Gün Kurtarıldı",
+        "icon": "🛡️",
+        "description": "İlk çalışma gününü başarıyla kapattın.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "phone_monk",
+        "name": "Uçak Modu Savaşçısı",
+        "icon": "📵",
+        "description": "Telefon Karantinası (1.25x Buff) açıkken bir oturum tamamladın.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "smart_brake",
+        "name": "Akıllı Fren Ustası",
+        "icon": "🧊",
+        "description": "Hiperodak zirvesinde Akıllı Freni çekerek yarının enerjisini korudun.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "loot_hunter_10",
+        "name": "Hata Avcısı",
+        "icon": "💎",
+        "description": "10 yanlış soruyu tilt olmadan analiz edip Loot'a dönüştürdün.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "streak_3",
+        "name": "3 Günlük İvme",
+        "icon": "🔥",
+        "description": "Üst üste 3 gün zinciri kırmadın.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "streak_7",
+        "name": "Haftalık Çelik İrade",
+        "icon": "🏆",
+        "description": "7 gün kesintisiz seri (+1 Streak Freeze Kalkanı kazandırdı).",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "boss_organic_slain",
+        "name": "Organik Ejderha Katili",
+        "icon": "🐉",
+        "description": "Organik Kimya Boss Fight'ını %0 HP'ye indirdin.",
+        "unlocked": false,
+        "unlocked_at": null
+      },
+      {
+        "id": "first_exam_logged",
+        "name": "Veri Pilotu",
+        "icon": "📊",
+        "description": "İlk deneme analizini sisteme işleyerek gerçek net haritanı açtın.",
+        "unlocked": false,
+        "unlocked_at": null
+      }
+    ]
+  }
+}

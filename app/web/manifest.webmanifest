@@ -1,0 +1,26 @@
+{
+  "name": "NEURO-YKS 2027 — Çalışma Alanı",
+  "short_name": "NEURO-YKS",
+  "description": "YKS 2027 SAY çalışma programı, analizler ve Öğretmenle Çöz sunumları (çevrimdışı PWA).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14161b",
+  "theme_color": "#14161b",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

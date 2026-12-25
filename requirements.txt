@@ -1,0 +1,6 @@
+# NEURO-YKS 2027 OS — Python Dependencies
+# Core Web OS (app/server.py + app/engine.py) uses Python 3.10+ standard library only!
+# No external packages are required for Web coaching.
+# Install these only if you later want optional image/PDF helpers:
+# pymupdf>=1.24.0
+# Pillow>=10.0.0

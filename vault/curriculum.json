@@ -1,0 +1,1057 @@
+{
+  "curriculum_rule": "Klasik 9–12. sınıf MEB müfredatı (Türkiye Yüzyılı Maarif Modeli hariç). Kurulumda AI ile kendi alanına göre özelleştirilebilir.",
+  "boss_fights": [
+    {
+      "id": "boss_organic",
+      "name": "Organik Kimya Ejderhası",
+      "icon": "🐉",
+      "subject": "AYT Kimya",
+      "source": "Kendi soru bankan (AI kurulumda günceller)",
+      "hp_max": 100,
+      "hp_current": 100,
+      "reward_xp": 500,
+      "reward_gold": 250,
+      "status": "active",
+      "milestones": [
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "boss_bio_systems",
+      "name": "Sistemler Titanı",
+      "icon": "🧬",
+      "subject": "AYT Biyoloji",
+      "source": "Kendi soru bankan (AI kurulumda günceller)",
+      "hp_max": 100,
+      "hp_current": 100,
+      "reward_xp": 500,
+      "reward_gold": 250,
+      "status": "active",
+      "milestones": [
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "boss_bhh",
+      "name": "Harmonik Sarkaç Golemi",
+      "icon": "⚛️",
+      "subject": "AYT Fizik",
+      "source": "Kendi soru bankan (AI kurulumda günceller)",
+      "hp_max": 100,
+      "hp_current": 100,
+      "reward_xp": 300,
+      "reward_gold": 150,
+      "status": "active",
+      "milestones": [
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "boss_turev_integral",
+      "name": "Türev & İntegral Hükümdarı",
+      "icon": "📐",
+      "subject": "AYT Matematik",
+      "source": "Kendi soru bankan (AI kurulumda günceller)",
+      "hp_max": 100,
+      "hp_current": 100,
+      "reward_xp": 600,
+      "reward_gold": 300,
+      "status": "active",
+      "milestones": [
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        },
+        {
+          "id": "",
+          "name": "",
+          "done": false
+        }
+      ]
+    }
+  ],
+  "subjects": [
+    {
+      "id": "ayt_kimya",
+      "name": "AYT Kimya",
+      "icon": "📘",
+      "topics": [
+        {
+          "id": "ak_org_giris",
+          "name": "Organik Kimyaya Giriş (Karbon Kimyası)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Karbon Hidrası",
+            "tier": "Raid Boss",
+            "emblem": "dragon",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 240,
+            "reward_gold": 120,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_hidrokarbon",
+          "name": "Hidrokarbonlar (Alkan, Alken, Alkin, Aromatik)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Alkan Ejderi",
+            "tier": "World Boss",
+            "emblem": "dragon",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 300,
+            "reward_gold": 150,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_fonksiyonel",
+          "name": "Fonksiyonel Gruplar (Alkol, Eter, Karbonil, Karboksilik Asit, Ester)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Ester Simyacısı",
+            "tier": "World Boss",
+            "emblem": "hydra",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 320,
+            "reward_gold": 160,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_elektrokimya",
+          "name": "Kimya ve Elektrik (Redoks, Piller, Elektroliz)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Voltaik İfrit",
+            "tier": "Raid Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 260,
+            "reward_gold": 130,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_modern_atom",
+          "name": "Modern Atom Teorisi & Periyodik Özellikler",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kuantum Hayaleti",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_gazlar",
+          "name": "Gazlar",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Basınç Devi",
+            "tier": "Mini-Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_cozeltiler",
+          "name": "Sıvı Çözeltiler ve Çözünürlük",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Molarite Golemi",
+            "tier": "Mini-Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_enerji",
+          "name": "Kimyasal Tepkimelerde Enerji (Entalpi)",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Entalpi Anka",
+            "tier": "Mini-Boss",
+            "emblem": "dragon",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_hiz",
+          "name": "Kimyasal Tepkimelerde Hız",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Katalizör Gölgesi",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ak_denge",
+          "name": "Kimyasal Denge, Asit-Baz Dengesi & Kçç",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Le Chatelier Bekçisi",
+            "tier": "World Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 300,
+            "reward_gold": 150,
+            "defeated": false
+          }
+        }
+      ],
+      "exam_type": "AYT",
+      "question_count": 13,
+      "priority": "critical",
+      "rush_tag": "Hafta 2 Sırası (s. 274'te Korundu)",
+      "source": "Kendi kaynağın (AI kurulumda günceller)",
+      "realm_name": "Diyar I — Simya Kalesi",
+      "realm_icon": "⚗️"
+    },
+    {
+      "id": "ayt_biyoloji",
+      "name": "AYT Biyoloji",
+      "icon": "📘",
+      "topics": [
+        {
+          "id": "ab_sinir",
+          "name": "Sinir Sistemi",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Akson Nöromanceri",
+            "tier": "Raid Boss",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 240,
+            "reward_gold": 120,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_endokrin_duyu",
+          "name": "Endokrin Sistem ve Duyu Organları",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Hormon Kahini",
+            "tier": "Raid Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 240,
+            "reward_gold": 120,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_destek_sindirim",
+          "name": "Destek-Hareket ve Sindirim Sistemi",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "İskelet Muhafızı",
+            "tier": "Mini-Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 200,
+            "reward_gold": 100,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_dolasim",
+          "name": "Dolaşım ve Bağışıklık Sistemi",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Aort Titanı",
+            "tier": "Raid Boss",
+            "emblem": "hydra",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 250,
+            "reward_gold": 125,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_solunum_uriner",
+          "name": "Solunum, Üriner ve Üreme Sistemi",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Alveol Gardiyanı",
+            "tier": "Mini-Boss",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 200,
+            "reward_gold": 100,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_ekoloji",
+          "name": "Komünite ve Popülasyon Ekolojisi",
+          "grade": "11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Biyom Bekçisi",
+            "tier": "Mini-Boss",
+            "emblem": "ent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_genden_proteine",
+          "name": "Genden Proteine (Nükleik Asitler & Protein Sentezi)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Ribozom Mimarı",
+            "tier": "World Boss",
+            "emblem": "hydra",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 280,
+            "reward_gold": 140,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_enerji",
+          "name": "Canlılarda Enerji Dönüşümleri (Fotosentez, Kemosentez, Hücresel Solunum)",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kloroplast Titanı",
+            "tier": "World Boss",
+            "emblem": "ent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 280,
+            "reward_gold": 140,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_bitki",
+          "name": "Bitki Biyolojisi",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kadim Orman Enti",
+            "tier": "Raid Boss",
+            "emblem": "ent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 260,
+            "reward_gold": 130,
+            "defeated": false
+          }
+        },
+        {
+          "id": "ab_canli_cevre",
+          "name": "Canlılar ve Çevre",
+          "grade": "12",
+          "roi": 3,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Adaptasyon Gölgesi",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 150,
+            "reward_gold": 75,
+            "defeated": false
+          }
+        }
+      ],
+      "exam_type": "AYT",
+      "question_count": 13,
+      "priority": "critical",
+      "rush_tag": "Hafta 2 Rush",
+      "source": "Kendi kaynağın (AI kurulumda günceller)",
+      "realm_name": "Diyar II — Yaşam Labirenti",
+      "realm_icon": "🌿"
+    },
+    {
+      "id": "ayt_fizik",
+      "name": "AYT Fizik",
+      "icon": "📘",
+      "topics": [
+        {
+          "id": "af_cembersel",
+          "name": "Çembersel Hareket",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Merkezcil Şövalye",
+            "tier": "Raid Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 220,
+            "reward_gold": 110,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_kutle_cekim",
+          "name": "Kütle Çekim ve Kepler Kanunları",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kepler Yörünge Lordu",
+            "tier": "Mini-Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 200,
+            "reward_gold": 100,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_bhh",
+          "name": "Basit Harmonik Hareket",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Harmonik Sarkaç Golemi",
+            "tier": "Raid Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 260,
+            "reward_gold": 130,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_dalga",
+          "name": "Dalga Mekaniği (Kırınım, Girişim, Doppler, Elektromanyetik Dalgalar)",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kırınım Hayaleti",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 210,
+            "reward_gold": 105,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_atom",
+          "name": "Atom Fiziğine Giriş ve Radyoaktivite",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Foton Çekirdeği",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 200,
+            "reward_gold": 100,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_modern",
+          "name": "Modern Fizik ve Teknolojide Uygulamaları",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kuark Hükümdarı",
+            "tier": "Raid Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 260,
+            "reward_gold": 130,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_11_mekanik",
+          "name": "11. Sınıf Mekanik (Vektör, Bağıl, Newton, Atışlar, İş-Enerji, İtme-Momentum, Tork-Denge)",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Newton Demir Devi",
+            "tier": "World Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 300,
+            "reward_gold": 150,
+            "defeated": false
+          }
+        },
+        {
+          "id": "af_11_elektrik",
+          "name": "11. Sınıf Elektrik ve Manyetizma (Elektrik Alan, Sığa, Manyetizma, AC, Transformatör)",
+          "grade": "11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Manyetik Fırtına Lordu",
+            "tier": "World Boss",
+            "emblem": "hydra",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 300,
+            "reward_gold": 150,
+            "defeated": false
+          }
+        }
+      ],
+      "exam_type": "AYT",
+      "question_count": 14,
+      "priority": "high",
+      "rush_tag": "Güçlü Temel + BHH Eksiği",
+      "source": "Kendi kaynağın (AI kurulumda günceller)",
+      "realm_name": "Diyar III — Kuantum Kulesi",
+      "realm_icon": "⚙️"
+    },
+    {
+      "id": "ayt_matematik",
+      "name": "AYT Matematik",
+      "icon": "📘",
+      "topics": [
+        {
+          "id": "am_trigo",
+          "name": "Trigonometri ve Trigonometrik Denklemler",
+          "grade": "11-12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Birim Çember Kahini",
+            "tier": "Raid Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 260,
+            "reward_gold": 130,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_limit",
+          "name": "Limit ve Süreklilik",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Sonsuzluk Kapıcısı",
+            "tier": "Mini-Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 220,
+            "reward_gold": 110,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_turev",
+          "name": "Türev",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Eğim Celladı",
+            "tier": "World Boss",
+            "emblem": "dragon",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 340,
+            "reward_gold": 170,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_integral",
+          "name": "İntegral",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Alan Hükümdarı",
+            "tier": "World Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 360,
+            "reward_gold": 180,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_log_dizi",
+          "name": "Logaritma ve Diziler",
+          "grade": "12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Üstel Sfenks",
+            "tier": "Raid Boss",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 240,
+            "reward_gold": 120,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_polinom_parabol",
+          "name": "Polinomlar, 2. Derece Denklemler, Parabol, Eşitsizlik",
+          "grade": "10-11",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Parabol Kraliçesi",
+            "tier": "Raid Boss",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 240,
+            "reward_gold": 120,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_pko",
+          "name": "Permütasyon, Kombinasyon, Binom ve Olasılık",
+          "grade": "10-11",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kaos Zarları Lordu",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 220,
+            "reward_gold": 110,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_geometri",
+          "name": "AYT Geometri (Analitik, Çember, Dönüşüm, Katı Cisim)",
+          "grade": "11-12",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Öklid Mimarı",
+            "tier": "World Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 320,
+            "reward_gold": 160,
+            "defeated": false
+          }
+        },
+        {
+          "id": "am_donusum",
+          "name": "Dönüşümlerle Geometri (Öteleme, Dönme, Simetri)",
+          "grade": "12",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Simetri Mimarı",
+            "tier": "Mini-Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 200,
+            "reward_gold": 100,
+            "defeated": false
+          }
+        }
+      ],
+      "exam_type": "AYT",
+      "question_count": 40,
+      "priority": "critical",
+      "rush_tag": "Hafta 1 Rush (Aktif)",
+      "source": "Kendi kaynağın (AI kurulumda günceller)",
+      "realm_name": "Diyar IV — Sonsuzluk Katedrali",
+      "realm_icon": "📐"
+    },
+    {
+      "id": "tyt_mikro",
+      "name": "TYT Mikro Dozlar",
+      "icon": "📘",
+      "topics": [
+        {
+          "id": "tm_kimya_turler",
+          "name": "TYT Kimya — Kimyasal Türler Arası Etkileşimler",
+          "grade": "9",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Bağ Muhafızı",
+            "tier": "Zindan Bossu",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 140,
+            "reward_gold": 70,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_kimya_temel",
+          "name": "TYT Kimya — Atom, Periyodik Sistem, Maddenin Halleri, Doğa ve Kimya",
+          "grade": "9",
+          "roi": 3,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Periyodik Cüce",
+            "tier": "Zindan Bossu",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 130,
+            "reward_gold": 65,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_kimya_10",
+          "name": "TYT Kimya — Mol, Hesaplamalar, Karışımlar, Asit-Baz-Tuz",
+          "grade": "10",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Mol Simyacısı",
+            "tier": "Mini-Boss",
+            "emblem": "golem",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_biyo_9",
+          "name": "TYT Biyoloji — Yaşam Bilimi, Hücre, Canlıların Sınıflandırılması",
+          "grade": "9",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Hücre Çekirdeği",
+            "tier": "Zindan Bossu",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 150,
+            "reward_gold": 75,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_biyo_10",
+          "name": "TYT Biyoloji — Hücre Bölünmeleri, Kalıtım, Ekosistem Ekolojisi",
+          "grade": "10",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Kalıtım Örümceği",
+            "tier": "Mini-Boss",
+            "emblem": "serpent",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_dilbilgisi_1",
+          "name": "TYT Dil Bilgisi — Ses Bilgisi, Yazım Kuralları, Noktalama",
+          "grade": "TYT",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Yazım Bekçisi",
+            "tier": "Zindan Bossu",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 160,
+            "reward_gold": 80,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_dilbilgisi_2",
+          "name": "TYT Dil Bilgisi — Sözcük Yapısı, Sözcük Türleri, Cümle Öğeleri & Türleri",
+          "grade": "TYT",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Sözdizimi Gölgesi",
+            "tier": "Zindan Bossu",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 160,
+            "reward_gold": 80,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_geometri_vdk",
+          "name": "TYT-AYT Geometri — Kenan Kara VDK (Günlük Mikro Doz)",
+          "grade": "TYT-AYT",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Öklid Mimarı",
+            "tier": "Zindan Bossu",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_fizik_tyt",
+          "name": "TYT Fizik — 9 & 10. Sınıf (Madde, Isı, Hareket, Basınç, Elektrik, Dalga, Optik)",
+          "grade": "9-10",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Prizma Kırıcısı",
+            "tier": "Mini-Boss",
+            "emblem": "wisp",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_cografya_tyt",
+          "name": "TYT Coğrafya — Garanti Konular (İklim, Dış Kuvvetler, Nüfus, Bölge, Afet)",
+          "grade": "9-10",
+          "roi": 4,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "İklim Haritacısı",
+            "tier": "Zindan Bossu",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 140,
+            "reward_gold": 70,
+            "defeated": false
+          }
+        },
+        {
+          "id": "tm_problemler",
+          "name": "TYT Matematik — Seçili Problemler (Sayı, Yüzde-Kâr-Zarar, Grafik)",
+          "grade": "TYT",
+          "roi": 5,
+          "progress": 0,
+          "status": "not_started",
+          "boss": {
+            "name": "Problem Analizörü",
+            "tier": "Mini-Boss",
+            "emblem": "monolith",
+            "hp_max": 100,
+            "hp_current": 100,
+            "reward_xp": 180,
+            "reward_gold": 90,
+            "defeated": false
+          }
+        }
+      ],
+      "exam_type": "TYT",
+      "question_count": 30,
+      "priority": "micro",
+      "rush_tag": "1 Aylık Günlük Mikro Doz",
+      "source": "Kendi kaynağın (AI kurulumda günceller)",
+      "realm_name": "Yan Görevler — TYT Zindanları",
+      "realm_icon": "🕯️"
+    }
+  ]
+}

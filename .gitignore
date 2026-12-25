@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.venv/
+venv/
+
+# Personal Runtime Vault Artifacts (starter JSON templates stay tracked)
+vault/backups/*
+!vault/backups/.gitkeep
+vault/quiz_decks/*
+!vault/quiz_decks/.gitkeep
+vault/quiz_crops/*
+!vault/quiz_crops/.gitkeep
+vault/quiz_pdfs/*
+!vault/quiz_pdfs/.gitkeep
+vault/radar_previews/*
+!vault/radar_previews/.gitkeep
+vault/test_snapshots/*
+!vault/test_snapshots/.gitkeep
+
+# Personal Council Reports & Transcripts
+coach/council/reports/*
+!coach/council/reports/.gitkeep
+
+# PWA Deploy / Wrangler
+dist_pwa/
+.wrangler/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.log
+*.pdf

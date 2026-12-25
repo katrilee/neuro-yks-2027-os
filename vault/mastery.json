@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "settings": {
+    "auto_capture_on_finish": true,
+    "quiz_trigger_min_gaps": 1,
+    "quiz_trigger_mode": "end_of_topic_or_manual"
+  },
+  "test_reviews": [],
+  "weak_patterns": [],
+  "quizzes": []
+}

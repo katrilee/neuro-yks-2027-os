@@ -1,0 +1,55 @@
+{
+  "currency_name": "Nöro-Kredi",
+  "currency_symbol": "NC",
+  "balance": 0,
+  "total_earned": 0,
+  "total_spent": 0,
+  "shop_items": [
+    {
+      "id": "rew_yt_15",
+      "name": "15 dk Suçluluksuz YouTube / Sosyal Medya",
+      "icon": "📱",
+      "cost": 30,
+      "timer_minutes": 15,
+      "category": "media",
+      "description": "Geri sayım bittiğinde zil çalar — kaybolmadan tertemiz mola."
+    },
+    {
+      "id": "rew_anime_ep",
+      "name": "1 Bölüm Anime (24 dk)",
+      "icon": "🎬",
+      "cost": 50,
+      "timer_minutes": 24,
+      "category": "media",
+      "description": "Odaklı bir bloktan sonra hak edilmiş 1 bölüm."
+    },
+    {
+      "id": "rew_series_ep",
+      "name": "1 Bölüm Dizi (45 dk)",
+      "icon": "📺",
+      "cost": 85,
+      "timer_minutes": 45,
+      "category": "media",
+      "description": "Günlük hedefi kapattıktan sonra tam keyif."
+    },
+    {
+      "id": "rew_marathon_60",
+      "name": "60 dk Serbest Medya Bloğu",
+      "icon": "🍿",
+      "cost": 110,
+      "timer_minutes": 60,
+      "category": "media",
+      "description": "1 saat boyunca sıfır vicdan azabı."
+    },
+    {
+      "id": "rew_streak_freeze",
+      "name": "Seri Dondurucu Kalkan (+1 Streak Freeze)",
+      "icon": "🛡️",
+      "cost": 140,
+      "timer_minutes": 0,
+      "category": "powerup",
+      "description": "Hiç çalışamadığın acil bir günde serini otomatik korur."
+    }
+  ],
+  "purchase_history": []
+}

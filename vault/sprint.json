@@ -1,0 +1,16 @@
+{
+  "active_sprint_id": "sprint_1",
+  "sprint_number": 1,
+  "title": "Sprint 1 — Kurulum Bekleniyor",
+  "subtitle": "HANDOVER.md dosyasını AI asistanına vererek ilk sprint görevlerini oluştur.",
+  "next_sprint_title": "",
+  "current_day": 1,
+  "day_label": "Gün 1",
+  "started_at": "",
+  "rush_rotation": [],
+  "missions": [],
+  "paused_kimya_checkpoint": null,
+  "deferred_missions": [],
+  "weeks_data": {},
+  "active_daily_date": ""
+}

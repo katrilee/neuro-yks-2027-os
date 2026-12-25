@@ -1,0 +1,389 @@
+/* NEURO-YKS 2027 — Ergonomic Phone & Tablet Views + Static PWA Badge */
+
+/* Bottom Navigation Bar (hidden on desktop & wide tablet) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+/* Read-only static PWA pill (shown only when window.__NEURO_STATIC_PWA__ is true) */
+.pwa-readonly-pill {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  white-space: nowrap;
+}
+html[data-pwa="static"] .pwa-readonly-pill {
+  display: inline-flex;
+}
+html[data-pwa="static"] .quarantine-toggle,
+html[data-pwa="static"] #btn-open-checkin,
+html[data-pwa="static"] #btn-daily-carryover {
+  opacity: 0.55;
+}
+
+/* Safe-area aware scrolling */
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ===================== TABLET VIEW (641px – 1024px) ===================== */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .hud {
+    height: auto;
+    min-height: var(--hud-h);
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nav-bar {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+  .nav-inner {
+    width: 100%;
+    justify-content: space-between;
+    padding: 4px;
+  }
+  .nav-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 8px 10px;
+    min-height: 38px;
+    font-size: 0.78rem;
+  }
+  .container {
+    padding: 18px 16px 36px;
+  }
+  .grid-today-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .grid-arena-split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .sticky-col {
+    position: static;
+  }
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .day-vitals-bar {
+    flex-wrap: wrap;
+    gap: 10px 14px;
+  }
+  .daily-cal-strip {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+  .daily-cal-chip,
+  .cal-day-pill {
+    scroll-snap-align: start;
+    min-width: 66px;
+    min-height: 46px;
+  }
+  /* Larger touch targets for tablet S-Pen & finger */
+  .btn-subtle,
+  .btn-gold,
+  .btn-teacher,
+  .mission-action-btn,
+  .icon-btn {
+    min-height: 38px;
+  }
+  .modal {
+    max-width: min(760px, 94vw);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+}
+
+/* ===================== PHONE VIEW (≤ 640px) ===================== */
+@media (max-width: 640px) {
+  :root {
+    --hud-h: 52px;
+  }
+
+  /* Slim single-row mobile top bar */
+  .hud {
+    height: var(--hud-h);
+    padding: 0 12px;
+    padding-top: env(safe-area-inset-top, 0px);
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .hud-left {
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .brand-title {
+    font-size: 0.84rem;
+  }
+  .brand-sub {
+    font-size: 0.64rem;
+  }
+  /* Hide top nav tabs on phone — bottom thumb nav takes over! */
+  .nav-bar {
+    display: none !important;
+  }
+  .hud-right {
+    gap: 4px;
+  }
+  .hud-stat-pill {
+    padding: 4px 8px;
+    font-size: 0.7rem;
+    gap: 5px;
+  }
+  .hud-stat-pill .hide-md,
+  .hud-stat-pill .dot-sep.hide-md {
+    display: none;
+  }
+  #btn-phone-lock,
+  #btn-sound,
+  #btn-open-checkin {
+    display: none;
+  }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* Bottom App Navigation Bar (Native Thumb Ergonomics) */
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+    align-items: stretch;
+    justify-content: space-around;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface-glass);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border-top: 1px solid var(--line-subtle);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+  }
+  .mobile-nav-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    padding: 4px 2px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 0.63rem;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    position: relative;
+    transition: color var(--t-fast) var(--ease-out), background var(--t-fast) var(--ease-out);
+  }
+  .mobile-nav-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+  .mobile-nav-btn span.m-lbl {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .mobile-nav-btn.active {
+    color: var(--gold);
+    background: var(--gold-soft);
+    font-weight: 600;
+  }
+  .mobile-nav-dot {
+    position: absolute;
+    top: 5px;
+    right: calc(50% - 14px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--crimson);
+  }
+  .mobile-nav-dot.hidden {
+    display: none;
+  }
+
+  /* Main spacing leaves room for bottom nav bar */
+  .container {
+    padding: 12px 10px calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+  .panel.active {
+    gap: 12px;
+  }
+  .card {
+    padding: 14px 12px;
+    border-radius: var(--r-md);
+  }
+
+  /* Compact daily vitals strip */
+  .day-vitals-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .day-vitals-left {
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .day-vitals-left .muted-xs {
+    font-size: 0.72rem;
+    text-align: right;
+  }
+  .vitals-progress-wrap {
+    min-width: 0;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .vitals-right {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* Calendar strip smooth touch snap */
+  .daily-cal-top {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .daily-cal-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .daily-cal-actions::-webkit-scrollbar {
+    display: none;
+  }
+  .daily-cal-strip {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+  .daily-cal-chip,
+  .cal-day-pill {
+    scroll-snap-align: start;
+    min-width: 60px;
+    min-height: 44px;
+    padding: 6px 8px;
+  }
+
+  /* Stack mission cards cleanly with thumb-friendly buttons */
+  .grid-today-split,
+  .grid-arena-split,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .sticky-col {
+    position: static;
+  }
+  .mission-row,
+  .daily-mission-card,
+  .mission-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+  .mission-actions,
+  .mission-right {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-start;
+  }
+  .mission-actions button,
+  .mission-actions a,
+  .btn-teacher,
+  .btn-subtle,
+  .btn-gold {
+    min-height: 38px;
+  }
+
+  /* Modals as ergonomic bottom sheets */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal,
+  .modal.modal-wide {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+  }
+
+  /* Full-screen touch deck viewer */
+  .deck-overlay,
+  .study-overlay {
+    padding: 0;
+  }
+  .deck-shell {
+    border-radius: 0;
+    min-height: 100dvh;
+    max-height: 100dvh;
+  }
+  .deck-body {
+    padding: 12px;
+  }
+  .guided-grid,
+  .deck-split {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  /* Prevent iOS auto-zoom on form inputs */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Toast sits above bottom nav */
+  #toast-container {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+  }
+  .break-banner,
+  .study-mini-bar {
+    padding: 8px 12px;
+  }
+}
