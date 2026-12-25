@@ -1,0 +1,672 @@
+/* NEURO-YKS 2027 — Refined Architectural Study Roadmap Path */
+/* ============================================================
+   7-MONTH 3D CANDY-CRUSH STYLE WINDING SAGA PATH
+   ============================================================ */
+.saga-world-card {
+  position: relative;
+  border-color: rgba(212, 166, 74, 0.28);
+  background: linear-gradient(180deg, #17181d 0%, #111216 100%);
+  padding: 18px 20px 20px;
+  margin-bottom: 16px;
+}
+
+.saga-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.saga-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.saga-stat-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.saga-stat-chip strong {
+  font-size: 0.96rem;
+}
+
+/* 7-Month Quick-Jump Pills */
+.saga-month-nav {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 960px) {
+  .saga-month-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.saga-month-pill {
+  appearance: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: transform 0.16s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.saga-month-pill:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 166, 74, 0.5);
+  background: rgba(212, 166, 74, 0.08);
+}
+
+.saga-month-pill.active-zone {
+  border-color: var(--zone-accent, var(--gold));
+  background: linear-gradient(180deg, var(--gold-soft), rgba(212, 166, 74, 0.04));
+  box-shadow: 0 0 0 1px rgba(212, 166, 74, 0.18), 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.saga-month-pill-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--zone-accent, var(--gold));
+}
+
+.saga-month-pill-net {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.saga-month-pill-bar {
+  margin-top: 4px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.saga-month-pill-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--zone-accent, var(--gold));
+  transition: width 0.35s ease;
+}
+
+/* Panoramic 3D Viewport */
+.saga-viewport {
+  position: relative;
+  width: 100%;
+  height: 468px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 166, 74, 0.22);
+  background: radial-gradient(ellipse at 50% 10%, #1b1e28 0%, #0d0e13 78%);
+  box-shadow: inset 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 -18px 34px rgba(0, 0, 0, 0.65);
+  cursor: grab;
+  user-select: none;
+  scroll-behavior: smooth;
+}
+
+.saga-viewport.is-dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.saga-viewport::-webkit-scrollbar {
+  height: 9px;
+}
+
+.saga-viewport::-webkit-scrollbar-track {
+  background: #0b0c10;
+  border-radius: 999px;
+}
+
+.saga-viewport::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, rgba(212, 166, 74, 0.45), rgba(246, 209, 120, 0.7));
+  border-radius: 999px;
+  border: 2px solid #0b0c10;
+}
+
+.saga-stage-3d {
+  position: relative;
+  width: 3180px;
+  height: 454px;
+  overflow: hidden;
+  perspective: 1100px;
+}
+
+/* Biome Atmospheric Strips */
+.saga-biome-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  border-right: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.saga-biome-header {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(14, 15, 20, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.saga-biome-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.saga-biome-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.saga-biome-net {
+  font-size: 0.66rem;
+  color: var(--gold-bright, #f6d178);
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+
+/* Ambient Floating Sparks */
+.saga-ember {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f6d178;
+  box-shadow: 0 0 10px rgba(246, 209, 120, 0.9);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: sagaEmberFloat 6.5s ease-in-out infinite;
+}
+
+@keyframes sagaEmberFloat {
+  0% { transform: translateY(18px) scale(0.5); opacity: 0; }
+  30% { opacity: 0.72; }
+  75% { opacity: 0.4; }
+  100% { transform: translateY(-48px) scale(1.1); opacity: 0; }
+}
+
+/* SVG 3D Winding Path Layer */
+.saga-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.saga-trail-flow {
+  animation: sagaTrailDash 1.6s linear infinite;
+}
+
+@keyframes sagaTrailDash {
+  from { stroke-dashoffset: 48; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 3D Extruded Candy-Crush Stepping Stones */
+.saga-stone-wrap {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.saga-stone-wrap.is-current {
+  z-index: 14;
+}
+
+.saga-stone-wrap.is-selected {
+  z-index: 16;
+}
+
+.saga-stone-wrap:hover {
+  z-index: 18;
+}
+
+.saga-stone-btn {
+  --s-top: #383947;
+  --s-mid: #252631;
+  --s-rim: #75778f;
+  --s-wall1: #1a1b24;
+  --s-wall2: #111218;
+  --s-glow: rgba(212, 166, 74, 0.25);
+  position: relative;
+  width: 66px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2.5px solid var(--s-rim);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 34% 24%, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.06) 36%, transparent 62%),
+    radial-gradient(ellipse at 50% 62%, var(--s-top) 0%, var(--s-mid) 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.25),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.55),
+    0 3px 0 var(--s-wall1),
+    0 6px 0 var(--s-wall1),
+    0 9px 0 var(--s-wall2),
+    0 12px 0 #07070b,
+    0 18px 24px rgba(0, 0, 0, 0.78),
+    0 0 18px var(--s-glow);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+  color: #fff;
+}
+
+.saga-stone-btn:hover {
+  transform: translateY(-7px) scale(1.06);
+  filter: brightness(1.12);
+  box-shadow:
+    inset 0 3px 7px rgba(255, 255, 255, 0.36),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.5),
+    0 4px 0 var(--s-wall1),
+    0 8px 0 var(--s-wall1),
+    0 12px 0 var(--s-wall2),
+    0 15px 0 #07070b,
+    0 26px 32px rgba(0, 0, 0, 0.85),
+    0 0 26px var(--s-glow);
+}
+
+.saga-stone-btn:active {
+  transform: translateY(4px) scale(0.97);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.2),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.55),
+    0 2px 0 var(--s-wall1),
+    0 4px 0 var(--s-wall2),
+    0 6px 0 #07070b,
+    0 10px 14px rgba(0, 0, 0, 0.7);
+}
+
+/* Bigger 3D Castles for Month Milestones & Grand Summit */
+.saga-stone-wrap.kind-milestone .saga-stone-btn {
+  width: 84px;
+  height: 64px;
+  border-width: 3px;
+  box-shadow:
+    inset 0 4px 8px rgba(255, 255, 255, 0.34),
+    inset 0 -6px 10px rgba(0, 0, 0, 0.55),
+    0 4px 0 var(--s-wall1),
+    0 8px 0 var(--s-wall1),
+    0 12px 0 var(--s-wall2),
+    0 16px 0 #07070b,
+    0 24px 32px rgba(0, 0, 0, 0.85),
+    0 0 24px var(--s-glow);
+}
+
+.saga-stone-wrap.kind-summit .saga-stone-btn {
+  width: 98px;
+  height: 74px;
+  border-width: 3.5px;
+  --s-top: #f7d67e;
+  --s-mid: #b67d22;
+  --s-rim: #fff2c2;
+  --s-wall1: #7d5313;
+  --s-wall2: #4a2f09;
+  --s-glow: rgba(246, 209, 120, 0.58);
+  box-shadow:
+    inset 0 5px 10px rgba(255, 255, 255, 0.52),
+    inset 0 -6px 10px rgba(84, 46, 6, 0.65),
+    0 4px 0 var(--s-wall1),
+    0 9px 0 var(--s-wall1),
+    0 14px 0 var(--s-wall2),
+    0 18px 0 #1f1304,
+    0 28px 36px rgba(0, 0, 0, 0.9),
+    0 0 34px rgba(246, 209, 120, 0.55);
+}
+
+/* Jewel / Material Color Themes */
+.saga-stone-btn.theme-mat { --s-top: #524328; --s-mid: #2b2316; --s-rim: var(--gold); --s-wall1: #231b0f; --s-wall2: #141009; --s-glow: rgba(212, 166, 74, 0.25); }
+.saga-stone-btn.theme-fizik { --s-top: #26485e; --s-mid: #162a38; --s-rim: #5cb8e6; --s-wall1: #10202b; --s-wall2: #0a141c; --s-glow: rgba(92, 184, 230, 0.25); }
+.saga-stone-btn.theme-kimya { --s-top: #5c3a22; --s-mid: #301d11; --s-rim: #e6944c; --s-wall1: #26160c; --s-wall2: #170d07; --s-glow: rgba(230, 148, 76, 0.25); }
+.saga-stone-btn.theme-biyo { --s-top: #254f3a; --s-mid: #152e22; --s-rim: #52b882; --s-wall1: #0f241a; --s-wall2: #08150f; --s-glow: rgba(82, 184, 130, 0.25); }
+.saga-stone-btn.theme-geo { --s-top: #5e2d38; --s-mid: #30171d; --s-rim: #e07288; --s-wall1: #241015; --s-wall2: #16090c; --s-glow: rgba(224, 114, 136, 0.25); }
+.saga-stone-btn.theme-tyt { --s-top: #403263; --s-mid: #221a36; --s-rim: #a384eb; --s-wall1: #191329; --s-wall2: #100c1a; --s-glow: rgba(163, 132, 235, 0.25); }
+.saga-stone-btn.theme-gold { --s-top: #755824; --s-mid: #3e2d11; --s-rim: #f6d178; --s-wall1: #2f210b; --s-wall2: #1b1306; --s-glow: rgba(246, 209, 120, 0.38); }
+.saga-stone-btn.theme-ice { --s-top: #29527a; --s-mid: #152d45; --s-rim: #74c0fc; --s-wall1: #0e2033; --s-wall2: #091421; --s-glow: rgba(116, 192, 252, 0.36); }
+.saga-stone-btn.theme-sage { --s-top: #275e42; --s-mid: #143625; --s-rim: #69db9c; --s-wall1: #0e271a; --s-wall2: #08170f; --s-glow: rgba(105, 219, 156, 0.36); }
+.saga-stone-btn.theme-amber { --s-top: #7d471d; --s-mid: #42230d; --s-rim: #ffae5c; --s-wall1: #301908; --s-wall2: #1c0f05; --s-glow: rgba(255, 174, 92, 0.38); }
+.saga-stone-btn.theme-violet { --s-top: #563585; --s-mid: #2c1a47; --s-rim: #c49dff; --s-wall1: #201236; --s-wall2: #130a21; --s-glow: rgba(196, 157, 255, 0.38); }
+.saga-stone-btn.theme-crimson { --s-top: #73292d; --s-mid: #3b1316; --s-rim: #f27c74; --s-wall1: #2b0d0f; --s-wall2: #1a0709; --s-glow: rgba(242, 124, 116, 0.36); }
+
+/* Completed Emerald-Gold Candy-Crush Gem State */
+.saga-stone-wrap.is-done .saga-stone-btn {
+  --s-top: #3f9c6b;
+  --s-mid: #1f5c3d;
+  --s-rim: #f6d178;
+  --s-wall1: #16442d;
+  --s-wall2: #0d2b1c;
+  --s-glow: rgba(76, 159, 112, 0.5);
+}
+
+/* Selected Ring */
+.saga-stone-wrap.is-selected .saga-stone-btn::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid #f6d178;
+  box-shadow: 0 0 18px rgba(246, 209, 120, 0.65);
+  pointer-events: none;
+}
+
+.saga-stone-icon {
+  font-size: 1.32rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  transform: translateY(-1px);
+}
+
+.saga-stone-wrap.kind-milestone .saga-stone-icon {
+  font-size: 1.7rem;
+}
+
+.saga-stone-wrap.kind-summit .saga-stone-icon {
+  font-size: 2rem;
+}
+
+.saga-stone-num {
+  position: absolute;
+  top: -7px;
+  left: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #14151b;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  color: var(--text-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+.saga-done-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f6d178, #c98f29);
+  color: #14110a;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #16241c;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.saga-pct-chip {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #1a1b22;
+  border: 1px solid rgba(212, 166, 74, 0.55);
+  color: #f6d178;
+  font-size: 0.6rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.saga-stars-row {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+  font-size: 0.62rem;
+  color: #f6d178;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+/* Pulsing Ground Halo on Active Stone */
+.saga-pulse-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 82px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(246, 209, 120, 0.75);
+  transform: translate(-50%, -44%);
+  pointer-events: none;
+  animation: sagaHaloPulse 2.1s ease-out infinite;
+}
+
+@keyframes sagaHaloPulse {
+  0% { transform: translate(-50%, -44%) scale(0.85); opacity: 0.95; }
+  100% { transform: translate(-50%, -44%) scale(1.48); opacity: 0; }
+}
+
+/* Floating 3D Hero Pawn (student name) */
+.saga-hero-pawn {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  z-index: 20;
+  animation: sagaPawnBob 2.2s ease-in-out infinite;
+}
+
+.saga-hero-pawn.just-advanced {
+  animation: sagaPawnHop 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1, sagaPawnBob 2.2s ease-in-out 0.7s infinite;
+}
+
+.saga-pawn-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f6d178, #c7902a);
+  color: #161108;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(246, 209, 120, 0.45);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.saga-pawn-orb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  background:
+    radial-gradient(circle at 35% 30%, #fff6d1 0%, #f0c05a 42%, #9e6716 100%);
+  border: 2px solid #fff3c4;
+  box-shadow:
+    inset -3px -3px 6px rgba(74, 42, 4, 0.55),
+    0 8px 18px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(246, 209, 120, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.saga-pawn-orb span {
+  transform: rotate(45deg);
+  font-size: 0.85rem;
+}
+
+@keyframes sagaPawnBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-8px); }
+}
+
+@keyframes sagaPawnHop {
+  0% { transform: translateX(-50%) translateY(14px) scale(0.75); }
+  45% { transform: translateX(-50%) translateY(-22px) scale(1.18); }
+  100% { transform: translateX(-50%) translateY(0) scale(1); }
+}
+
+/* Stone Caption Pill (Positioned Cleanly Below Extruded Base) */
+.saga-stone-label {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(15, 16, 22, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e4e2dc;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  max-width: 128px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+
+.saga-stone-wrap.kind-milestone .saga-stone-label,
+.saga-stone-wrap.kind-summit .saga-stone-label {
+  top: calc(100% + 18px);
+  max-width: 144px;
+  padding: 5px 10px;
+  border-color: rgba(246, 209, 120, 0.45);
+  background: linear-gradient(180deg, rgba(32, 26, 15, 0.94), rgba(16, 15, 19, 0.95));
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.saga-castle-title {
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #f6d178;
+}
+
+.saga-castle-net {
+  font-size: 0.66rem;
+  color: #d6d3cb;
+}
+
+/* Selected Stone Inspector Bar */
+.saga-inspector {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid rgba(212, 166, 74, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.saga-insp-left {
+  flex: 1 1 380px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.saga-insp-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.saga-insp-title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.saga-insp-detail {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.saga-insp-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.saga-topic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--text);

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NEURO-YKS 27</string>
+    <string name="notif_timer_channel">Odak Kronometresi</string>
+    <string name="notif_timer_channel_desc">Aktif çalışma oturumu süresini bildirim çubuğunda gösterir.</string>
+    <string name="notif_sync_channel">PC Senkronu</string>
+    <string name="notif_sync_channel_desc">Çevrimdışı kaydedilen oturumların PC\'ye aktarılma durumunu bildirir.</string>
+</resources>

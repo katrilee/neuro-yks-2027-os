@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14161b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NEURO-YKS" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <title>NEURO-YKS 2027 — Çalışma Alanı</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("neuro_yks_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/css/mobile-apk.css" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- SINGLE-ROW 58PX SLIM TOP BAR -->
+  <header class="hud">
+    <div class="hud-left">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+            <path d="M12 8l4 2.2v4.6L12 17l-4-2.2v-4.6L12 8z" fill="currentColor" fill-opacity="0.28"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">NEURO-YKS <span class="gold-txt">27</span></div>
+          <div class="brand-sub">
+            <span class="sync-dot" id="sync-dot"></span>
+            <span id="sync-label">Senkron aktif</span>
+          </div>
+        </div>
+      </div>
+      <span class="pwa-readonly-pill" id="pwa-readonly-pill" title="Bilgisayar kapalıyken salt-okunur mobil görünüm">Salt-okunur</span>
+    </div>
+
+    <!-- Centered Floating Segmented Nav -->
+    <nav class="nav-bar" role="tablist" aria-label="Ana sekmeler">
+      <div class="nav-inner">
+        <button class="nav-tab active" data-tab="command">Bugün</button>
+        <button class="nav-tab" data-tab="map">Yol Haritası</button>
+        <button class="nav-tab" data-tab="radar">PDF Radar <span class="nav-count hidden" id="badge-radar-books">0</span></button>
+        <button class="nav-tab" data-tab="loot">Analiz &amp; Ders <span class="nav-count crimson hidden" id="badge-due-mistakes">0</span></button>
+        <button class="nav-tab" data-tab="analytics">Metrikler</button>
+        <button class="nav-tab" data-tab="shop">Ödüller</button>
+      </div>
+    </nav>
+
+    <!-- Right Compact Cluster -->
+    <div class="hud-right">
+      <div class="hud-stat-pill" title="Seviye, Kredi, Seri ve Sınava Kalan Gün">
+        <span class="mono gold-txt" id="hud-level">Sv. 1</span>
+        <span class="dot-sep hide-md"></span>
+        <span class="mono hide-md"><strong id="hud-gold">30</strong> NC</span>
+        <span class="dot-sep hide-md"></span>
+        <span class="mono hide-md"><strong id="hud-streak">0</strong>g</span>
+        <span class="dot-sep"></span>
+        <span class="mono"><strong id="hud-days">--</strong>g</span>
+      </div>
+      <span class="sr-only-sync" id="hud-rank"></span>
+      <span class="sr-only-sync" id="hud-xp-text"></span>
+      <span class="sr-only-sync" id="hud-freeze"></span>
+
+      <button type="button" class="quarantine-toggle" id="btn-phone-lock" title="Telefon karantinası: +25% XP">
+        <span class="q-dot"></span>
+        <span id="phone-lock-label">Karantina</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-auto-drawer" title="Otomatik Analiz Akışı">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="icon-badge-dot hidden" id="auto-badge-dot"></span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-theme-toggle" title="Tema değiştir (Koyu / Açık)">
+        <svg class="ui-icon" id="theme-icon-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-sound" title="Ses efektleri">
+        <svg class="ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+
+      <button type="button" class="btn-subtle btn-sm" id="btn-open-checkin">Check-in</button>
+    </div>
+  </header>
+
+  <!-- ACTIVE REWARD BREAK TIMER -->
+  <div class="break-banner hidden" id="break-banner">
+    <div class="break-banner-inner">
+      <div>
+        <strong id="break-title">Mola Bloğu</strong>
+        <span class="muted-xs" style="margin-left:8px;">Süre dolduğunda sesli bildirim çalar.</span>
+      </div>
+      <div class="break-controls">
+        <span class="break-clock mono" id="break-clock">15:00</span>
+        <button type="button" class="btn-subtle btn-xs" id="btn-stop-break">Molayı Bitir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIMIZED STUDY BAR -->
+  <div class="study-mini-bar hidden" id="study-mini-bar">
+    <div class="study-mini-inner">
+      <div class="tag-row">
+        <span class="dot sage"></span>
+        <strong id="mini-study-label">Odak devam ediyor</strong>
+      </div>
+      <div class="break-controls">
+        <span class="mono sage-txt" style="font-weight:700;" id="mini-study-clock">00:00</span>
+        <button type="button" class="btn-gold btn-xs" id="btn-reopen-study">Odak Ekranına Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: BUGÜN (COMMAND & FOCUS) ==================== -->
+    <section class="panel active" id="tab-command">
+      <!-- Slim 1-line daily status & load bar -->
+      <div class="day-vitals-bar">
+        <div class="day-vitals-left">
+          <span class="tag" id="day-saved-pill">Hazır</span>
+          <span class="muted-xs" id="burnout-label">Günlük tempo normal.</span>
+        </div>
+        <div class="vitals-progress-wrap">
+          <span class="muted-xs mono" id="burnout-pct-pill">%0</span>
+          <div class="meter-track">
+            <div class="meter-fill" id="burnout-fill" style="width: 0%"></div>
+            <div class="meter-mark" title="Dinlenme eşiği (%75)"></div>
+          </div>
+        </div>
+        <div class="vitals-right">
+          <div class="xp-inline" title="Deneyim puanı">
+            <div class="xp-track"><div class="xp-fill" id="hud-xp-fill" style="width: 0%"></div></div>
+            <span class="mono">XP</span>
+          </div>
+          <button type="button" class="btn-brake" id="btn-smart-brake" disabled>Mola Önerisi (%75)</button>
+        </div>
+      </div>
+
+      <!-- Main Calm Split: Schedule & Tasks (Left) + Focus Timer (Right) -->
+      <div class="grid-today-split">
+        <div class="card">
+          <!-- Day-by-Day Calendar Strip -->
+          <div class="daily-cal-wrap" id="daily-cal-wrap">
+            <div class="daily-cal-top">
+              <span class="eyebrow" id="daily-phase-label">Günlük Plan · Aralık – Ocak</span>
+              <div class="daily-cal-actions">
+                <button type="button" class="btn-subtle btn-xs" id="btn-daily-prev" title="Önceki Gün">‹</button>
+                <button type="button" class="btn-subtle btn-xs" id="btn-daily-today">Bugün</button>
+                <button type="button" class="btn-subtle btn-xs" id="btn-daily-next" title="Sonraki Gün">›</button>
+                <button type="button" class="btn-subtle btn-xs" id="btn-daily-carryover" title="Kalan görevleri sonraki günlere dengeli dağıt">Kalanları Dağıt</button>
+              </div>
+            </div>
+            <div class="daily-rollover-banner hidden" id="daily-rollover-banner"></div>
+            <div class="unread-notes-banner hidden" id="unread-notes-banner"></div>
+            <div class="daily-cal-strip" id="daily-cal-strip"></div>
+          </div>
+
+          <div class="card-head">
+            <div>
+              <span class="eyebrow" id="sprint-day-pill">GÜN 1</span>
+              <h2 class="serif-title" id="sprint-title">Günlük Çalışma Programı</h2>
+              <p class="muted-sm" id="sprint-subtitle"></p>
+            </div>
+          </div>
+
+          <div class="mission-list" id="mission-list"></div>
+
+          <!-- Hidden sync node so legacy JS renderers never throw -->
+          <div class="sr-only-sync" id="rotation-grid"></div>
+        </div>
+
+        <!-- RIGHT STICKY: ACTIVE TOPIC & CHRONOMETER -->
+        <div class="sticky-col">
+          <div class="card arena-card" id="boss-arena-card">
+            <div class="boss-hero">
+              <div class="boss-header-row">
+                <div style="min-width:0;">
+                  <span class="eyebrow" id="arena-realm-label">AKTİF ÇALIŞMA KONUSU</span>
+                  <div class="boss-name-row">
+                    <h2 class="serif-title" id="arena-boss-name">Organik Kimyaya Giriş</h2>
+                    <span class="tier-badge" id="arena-boss-tier">Aktif</span>
+                  </div>
+                  <p class="muted-sm" id="arena-topic-sub">AYT Kimya · Organik Kimyaya Giriş</p>
+                </div>
+                <button type="button" class="btn-subtle btn-xs" id="btn-change-boss">Değiştir</button>
+              </div>
+
+              <!-- Compact Progress Stage (zero giant empty box!) -->
+              <div class="boss-stage" id="boss-stage">
+                <div class="boss-stage-bg"></div>
+                <div class="boss-stage-row">
+                  <div class="boss-sprite-wrap" id="boss-sprite-wrap"></div>
+                  <div class="boss-hp-wrap">
+                    <div class="boss-hp-head">
+                      <span class="muted-xs" id="arena-boss-bounty">Konu ilerlemesi</span>
+                      <strong class="mono boss-hp-num" id="arena-hp-text">90 / 100</strong>
+                    </div>
+                    <div class="boss-hp-track">
+                      <div class="boss-hp-ghost" id="arena-hp-ghost" style="width: 90%"></div>
+                      <div class="boss-hp-fill" id="arena-hp-fill" style="width: 90%"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="slash-fx hidden" id="slash-fx" aria-hidden="true"></div>
+                <div class="damage-float-layer" id="damage-float-layer"></div>
+              </div>
+
+              <div class="combat-log hidden" id="combat-log"></div>
+            </div>
+
+            <!-- Calm Flow Chronometer -->
+            <div class="flow-box">
+              <div class="card-row-between" style="align-items:center;">
+                <span class="eyebrow" style="margin:0;">Odak Kronometresi</span>
+                <span class="tag" id="flow-status-pill">Hazır</span>
+              </div>
+
+              <div class="flow-linked-mission hidden" id="flow-linked-bar">
+                <span id="flow-linked-label">Bağlı görev</span>
+                <button type="button" class="link-x" id="btn-detach-mission" title="Bağlantıyı kaldır">✕</button>
+              </div>
+
+              <div class="flow-meta-grid">
+                <select id="flow-subject" aria-label="Ders">
+                  <option value="AYT Kimya">AYT Kimya</option>
+                  <option value="AYT Biyoloji">AYT Biyoloji</option>
+                  <option value="AYT Fizik">AYT Fizik</option>
+                  <option value="AYT Matematik">AYT Matematik</option>
+                  <option value="TYT-AYT Geometri">TYT-AYT Geometri</option>
+                  <option value="TYT Kimya">TYT Kimya</option>
+                  <option value="TYT Biyoloji">TYT Biyoloji</option>
+                  <option value="TYT Dil Bilgisi">TYT Dil Bilgisi</option>
+                  <option value="TYT Matematik">TYT Matematik</option>
+                  <option value="TYT Türkçe">TYT Türkçe</option>
+                </select>
+                <input type="text" id="flow-source" value="2025 Orbital AYT Kimya" placeholder="Kaynak" />
+              </div>
+              <input type="text" id="flow-topic" class="flow-topic-input" value="Organik Kimyaya Giriş" placeholder="Konu / Test" />
+
+              <div class="stopwatch-readout" id="flow-clock-box">
+                <div class="stopwatch-clock mono" id="flow-clock">00:00</div>
+                <span class="muted-xs" id="flow-milestone">Serbest tempo</span>
+              </div>
+
+              <div class="flow-controls">
+                <button type="button" class="btn-gold flow-main-btn" id="btn-flow-toggle">Başlat</button>
+                <button type="button" class="btn-crimson" id="btn-flow-finish" disabled>Bitir</button>
+                <button type="button" class="btn-subtle" id="btn-flow-reset" title="Sıfırla">↺</button>
+              </div>
+
+              <!-- Disk-Persisted Paused Sessions -->
+              <div class="paused-park-wrap hidden" id="paused-park-wrap">
+                <div class="paused-park-head">
+                  <span class="eyebrow" style="margin:0;">Duraklatılan Oturumlar</span>
+                  <span class="muted-xs">Diskte saklanıyor</span>
+                </div>
+                <div id="paused-park-list" class="paused-park-list"></div>
+              </div>
+
+              <!-- Inline fallback finish box -->
+              <div class="flow-finish-box hidden" id="flow-finish-box">
+                <div class="finish-head">
+                  <strong>Oturum Özeti</strong>
+                  <span class="tag mono" id="finish-duration-pill">0 dk</span>
+                </div>
+                <div class="feeling-grid">
+                  <button type="button" class="feeling-btn flow" data-feeling="flow">
+                    <span class="dot sage"></span>
+                    <strong>Anladım</strong>
+                    <small>Akıcı geçti</small>
+                  </button>
+                  <button type="button" class="feeling-btn grind" data-feeling="grind">
+                    <span class="dot amber"></span>
+                    <strong>Zorladı</strong>
+                    <small>Çözerek oturdu</small>
+                  </button>
+                  <button type="button" class="feeling-btn fog" data-feeling="fog">
+                    <span class="dot rose"></span>
+                    <strong>Tekrar Lazım</strong>
+                    <small>2g sonra tekrar</small>
+                  </button>
+                </div>
+                <input type="text" id="flow-note" class="finish-note-input" placeholder="Kısa not..." />
+                <label class="finish-check-row hidden" id="finish-mission-check-wrap">
+                  <input type="checkbox" id="flow-complete-mission" checked />
+                  <span>Bağlı görevi tamamlandı işaretle</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Compact Quiet Auto-Analysis Summary Card (only appears when events exist) -->
+          <div class="card hidden" id="today-auto-card">
+            <div class="card-head" style="margin-bottom:8px;">
+              <div>
+                <span class="eyebrow" style="margin:0;">Otomatik Analiz</span>
+                <h3 style="font-size:0.94rem;">Son Yakalanan Testler</h3>
+              </div>
+              <button type="button" class="btn-subtle btn-xs" id="btn-today-auto-all">Tümü</button>
+            </div>
+            <div class="auto-feed-list" id="today-auto-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 35-Day Study Rhythm Heatmap -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Son 35 Gün</h3>
+            <p class="muted-xs" id="last-checkin-bar"></p>
+          </div>
+          <div class="heatmap-legend">
+            <span class="leg"><i class="hm-0"></i>Boş</span>
+            <span class="leg"><i class="hm-1"></i>Kısa</span>
+            <span class="leg"><i class="hm-2"></i>Standart</span>
+            <span class="leg"><i class="hm-3"></i>Yoğun</span>
+          </div>
+        </div>
+        <div class="heatmap-grid" id="heatmap-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: YOL HARİTASI ==================== -->
+    <section class="panel" id="tab-map">
+      <div class="card saga-world-card">
+        <div class="saga-header">
+          <div>
+            <span class="eyebrow">Aralık 2026 → 19 Haziran 2027 · 7 Aylık Plan</span>
+            <h2 class="serif-title">Çalışma Yol Haritası</h2>
+            <p class="muted-sm">Her durak bir ünite veya aylık deneme hedefidir. Konular ilerledikçe işaretin sonraki durağa taşınır.</p>
+          </div>
+          <div class="saga-hud-right">
+            <div class="saga-stat-chip">
+              <span class="muted-xs">İlerleme</span>
+              <strong class="mono gold-txt" id="saga-progress-count">0 / 28</strong>
+            </div>
+            <button type="button" class="btn-subtle btn-sm" id="btn-saga-center">Konumuma Git</button>
+          </div>
+        </div>
+
+        <div class="saga-month-nav" id="saga-month-nav"></div>
+        <div class="saga-viewport" id="saga-viewport">
+          <div class="saga-stage-3d" id="saga-stage-3d"></div>
+        </div>
+        <div class="saga-inspector" id="saga-inspector"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Klasik MEB 9–12 SAY (Maarif Hariç)</span>
+            <h2 class="serif-title">Müfredat Konuları &amp; Öncelik Sırası</h2>
+          </div>
+          <div class="campaign-total-box">
+            <span class="muted-xs">Tamamlanan</span>
+            <strong class="mono sage-txt" id="campaign-slain-count">0 / 43</strong>
+          </div>
+        </div>
+        <div class="roi-strip" id="roi-grid"></div>
+      </div>
+
+      <div class="realm-tabs" id="realm-tabs"></div>
+
+      <div class="card realm-board">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow" id="active-realm-meta">DERS</span>
+            <h2 class="serif-title" id="active-realm-title">AYT Kimya</h2>
+            <p class="muted-sm" id="active-realm-source"></p>
+          </div>
+          <div class="realm-progress-pill">
+            <span class="muted-xs">Tamamlanma</span>
+            <strong class="mono" id="active-realm-pct">%0</strong>
+          </div>
+        </div>
+        <div class="campaign-trail" id="campaign-trail"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PDF RADAR ==================== -->
+    <section class="panel" id="tab-radar">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head">
+            <h3>Tablet Bağlantısı</h3>
+            <span class="tag" id="radar-adb-pill">Kontrol</span>
+          </div>
+          <p class="muted-sm" id="radar-adb-info">Bağlantı kontrol ediliyor.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-gold btn-sm" id="btn-tablet-pull">Tabletten Çek</button>
+            <button type="button" class="btn-subtle btn-sm" id="btn-tablet-wifi">Wi-Fi Bağla</button>
+            <button type="button" class="btn-subtle btn-sm" id="btn-tablet-scrcpy">Ekranı Aç</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Syncthing Senkron</h3>
+            <span class="tag" id="radar-sync-pill">Syncthing</span>
+          </div>
+          <p class="muted-sm" id="radar-sync-info">Yerel Wi-Fi üzerinden otomatik eşitlenir.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-subtle btn-sm" id="btn-start-syncthing">Başlat</button>
+            <button type="button" class="btn-subtle btn-sm" id="btn-install-apk">APK Kur</button>
+            <a class="btn-subtle btn-sm" href="http://127.0.0.1:8384" target="_blank">Panel ↗</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Otomatik İzleme</h3>
+            <span class="tag sage" id="radar-books-pill">0 Kitap</span>
+          </div>
+          <p class="muted-sm">Çizim yapılan sayfalar 20 sn sonra otomatik yakalanır ve cevap anahtarıyla eşlenir.</p>
+          <div class="btn-row">
+            <button type="button" class="btn-gold btn-sm" id="btn-radar-rescan">Şimdi Tara</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="serif-title">Kitaplar ve Son Çalışılan Sayfalar</h2>
+          </div>
+          <span class="tag mono" id="radar-last-scan">Hazır</span>
+        </div>
+        <div id="radar-books-grid" class="radar-books-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: ANALİZ & DERS ==================== -->
+    <section class="panel" id="tab-loot">
+      <div class="grid-4">
+        <div class="kpi-card">
+          <span class="kpi-label">Hazır Sunumlar</span>
+          <strong class="kpi-val gold-txt mono" id="ms-ready-quizzes">0</strong>
+          <small id="ms-pending-reviews">0 kitap testi · 0 quiz</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Açık Kazanım Eksiği</span>
+          <strong class="kpi-val crimson-txt mono" id="ms-active-gaps">0</strong>
+          <small id="ms-active-sub">Konu sonu quizinde kapanır</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Kapatılan Kazanım</span>
+          <strong class="kpi-val sage-txt mono" id="ms-mastered-gaps">0</strong>
+          <small id="ms-closure-rate">Oran: %0</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">En Sık Hata Tipi</span>
+          <strong class="kpi-val" id="ms-top-qtype" style="font-size:1.05rem;">—</strong>
+          <small id="ms-loot-summary">Testlerden otomatik hesaplanır</small>
+        </div>
+      </div>
+
+      <div class="grid-arena-split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">İnteraktif Sunum Arşivi</span>
+              <h2 class="serif-title">Test Analiz &amp; Ders Sunumları</h2>
+            </div>
+            <div class="deck-filter-bar" id="deck-filter-bar">
+              <button type="button" class="deck-filter-btn active" data-df="all">Tümü</button>
+              <button type="button" class="deck-filter-btn" data-df="guided_lesson">Öğretmenle Çöz</button>
+              <button type="button" class="deck-filter-btn" data-df="book_test">Kitap Testi</button>
+              <button type="button" class="deck-filter-btn" data-df="remedial_quiz">Telafi Quizi</button>
+            </div>
+          </div>
+          <div id="deck-archive-list" class="quiz-list"></div>
+
+          <div class="divider-block">
+            <div class="card-head" style="margin-bottom:10px;">
+              <div>
+                <h3 class="serif-title">Telafi Quizleri (PDF)</h3>
+              </div>
+              <span class="tag gold">Konu Sonu</span>
+            </div>
+            <div id="quiz-list" class="quiz-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <span class="eyebrow">Otomatik Test Yakalama</span>
+              <h2 class="serif-title">Yakalanan Testler</h2>
+            </div>
+            <button type="button" class="btn-gold btn-sm" id="btn-mastery-capture">Son Testi Yakala</button>
+          </div>
+          <div id="test-review-list" class="review-list"></div>
+        </div>
+      </div>
+
+      <!-- Book Test Catalog -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <span class="eyebrow">Kaynak Dizini</span>
+            <h2 class="serif-title">Kitap Testleri — Öğretmenle Çöz</h2>
+          </div>
+          <span class="tag sage" id="toc-guided-summary">0 ders hazır</span>
+        </div>
+
+        <div class="toc-controls-row">
+          <div class="toc-book-tabs" id="toc-book-tabs"></div>
+          <div class="toc-search-wrap">
+            <input type="text" id="toc-search-input" class="toc-search-input" placeholder="Test, ünite veya sayfa ara..." />
+            <button type="button" class="deck-filter-btn" id="btn-toc-only-guided">Hazır Dersler</button>
+          </div>
+        </div>
+        <div id="toc-test-list" class="toc-test-list"></div>
+      </div>
+
+      <div class="grid-arena-split">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="serif-title">Kazanım Eksikleri</h3>
+            <span class="tag" id="ms-total-gaps-pill">0 kayıt</span>
+          </div>
+          <div id="gap-list" class="gap-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="serif-title">Hata Profili</h3>
+            <span class="tag">Soru Türü</span>
+          </div>
+          <div class="eyebrow">En Çok Zorlayan Soru Türleri</div>
+          <div id="qtype-bars" class="subject-focus-list"></div>
+          <div class="divider-block">
+            <div class="eyebrow">Kök Sebep Dağılımı</div>
+            <div id="cause-bars" class="subject-focus-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: METRİKLER & DENEME ==================== -->
+    <section class="panel" id="tab-analytics">
+      <div class="grid-4">
+        <div class="kpi-card">
+          <span class="kpi-label">Bugün Çalışma</span>
+          <strong class="kpi-val sage-txt mono" id="an-today-focus">0 dk</strong>
+          <small id="an-week-focus">Son 7 gün: 0 dk</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Toplam Odak</span>
+          <strong class="kpi-val gold-txt mono" id="an-total-focus">0 dk</strong>
+          <small id="an-total-sessions">0 oturum</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">TYT Net (Hedef 95)</span>
+          <strong class="kpi-val mono" id="an-tyt-net">—</strong>
+          <small id="an-tyt-gap"></small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">AYT Net (Hedef 68)</span>
+          <strong class="kpi-val crimson-txt mono" id="an-ayt-net">—</strong>
+          <small id="an-ayt-gap"></small>
+        </div>
+      </div>
+
+      <div class="grid-arena-split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3 class="serif-title">Son 14 Gün Çalışma Süresi</h3>
+              <p class="muted-xs" id="an-peak-hour"></p>
+            </div>
+            <span class="tag mono" id="an-feelings">Anlaşılan 0 · Zorlayan 0 · Tekrar 0</span>
+          </div>
+          <div id="focus-chart-wrap" class="chart-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="serif-title">Ders Bazlı Dağılım</h3>
+            <span class="tag">Dakika</span>
+          </div>
+          <div id="subject-focus-bars" class="subject-focus-list"></div>
+        </div>
+      </div>
+
+      <div class="grid-arena-split">
+        <div class="card">
+          <div class="card-head">
+            <h3 class="serif-title">TYT &amp; AYT Net Grafiği</h3>
+            <div class="heatmap-legend">
+              <span class="leg"><i style="background:var(--gold)"></i>TYT</span>
+              <span class="leg"><i style="background:var(--crimson)"></i>AYT</span>
+              <span class="leg"><i style="background:var(--sage)"></i>Hedef</span>
+            </div>
+          </div>
+          <div id="exam-chart-wrap" class="chart-wrap"></div>
+
+          <div class="divider-block">
+            <h4>Deneme Kayıtları</h4>
+            <div id="exam-history-list" class="history-list"></div>
+          </div>
+
+          <div class="divider-block">
+            <h4>Son Çalışma Oturumları</h4>
+            <div id="session-history-list" class="history-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Deneme Sonucu Ekle</h3>
+            <span class="tag gold">+120 XP</span>
+          </div>
+          <div class="exam-type-switch">
+            <button type="button" class="etype-btn active" data-etype="tyt">TYT</button>
+            <button type="button" class="etype-btn" data-etype="ayt">AYT (SAY)</button>
+          </div>
+          <form id="form-exam" class="stack-form">
+            <label><span>Deneme Adı</span><input type="text" name="name" placeholder="Örn: 345 TYT Deneme 1" required /></label>
+            <div id="exam-subject-inputs" class="exam-inputs-grid"></div>
+            <div class="live-net-preview">
+              <span>Toplam Net</span>
+              <strong class="mono gold-txt" id="live-exam-net">0.00</strong>
+            </div>
+            <label><span>Kısa Not</span><input type="text" name="note" placeholder="Süre / eksik notu" /></label>
+            <button type="submit" class="btn-gold full">Kaydet</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: ÖDÜLLER ==================== -->
+    <section class="panel" id="tab-shop">
+      <div class="grid-arena-split">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif-title">Dinlenme ve Ödül Kataloğu</h2>
+              <p class="muted-sm">Biriken kredinle süreli mola veya eğlence bloğu kullan.</p>
+            </div>
+            <div class="wallet-box">
+              <span class="muted-xs">Bakiye</span>
+              <strong class="mono gold-txt" id="shop-balance">30 NC</strong>
+            </div>
+          </div>
+          <div class="shop-grid" id="shop-grid"></div>
+
+          <div class="divider-block">
+            <h4>Son Kullanımlar</h4>
+            <div id="purchase-history" class="history-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Yeni Ödül Ekle</h3></div>
+          <form id="form-shop-add" class="stack-form">
+            <label><span>Ad</span><input type="text" name="name" placeholder="Örn: 1 Bölüm Dizi" required /></label>
+            <div class="form-row-3">
+              <label><span>İkon</span><input type="text" name="icon" value="★" maxlength="4" /></label>
+              <label><span>Kredi</span><input type="number" name="cost" min="5" value="45" required /></label>
+              <label><span>Dk</span><input type="number" name="timer_minutes" min="0" value="25" /></label>
+            </div>
+            <button type="submit" class="btn-gold full">Ekle</button>
+          </form>
+
+          <div class="divider-block">
+            <h3 class="serif-title">Başarılar</h3>
+            <div class="badges-grid" id="badges-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- AUTO-ANALYSIS ACTIVITY DRAWER -->
+  <div class="drawer-backdrop hidden" id="auto-drawer">
+    <div class="drawer-panel">
+      <div class="card-head" style="margin-bottom:4px;">
+        <div>
+          <span class="eyebrow" style="margin:0;">Otomatik Sistem</span>
+          <h3 class="serif-title">PDF &amp; Test İzleme Akışı</h3>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-auto-drawer">✕</button>
+      </div>
+      <div class="drawer-toggle-row">
+        <span>Otomatik Yakalama (20 sn debounce)</span>
+        <button type="button" class="btn-subtle btn-xs" id="btn-auto-toggle">Açık</button>
+      </div>
+      <div class="muted-xs" id="auto-drawer-meta">Çizim yapılan PDF sayfaları ve tamamlanan testler sessizce yakalanır, cevap anahtarıyla eşlenir.</div>
+      <div class="auto-feed-list" id="auto-drawer-events"></div>
+    </div>
+  </div>
+
+  <!-- ZEN FULLSCREEN STUDY OVERLAY -->
+  <div class="study-overlay hidden" id="study-overlay" role="dialog" aria-modal="true" aria-label="Odak Ekranı">
+    <div class="study-top-bar">
+      <div class="study-state-pill">
+        <span class="dot sage" id="study-live-dot"></span>
+        <span id="study-state-label">ODAK MODU</span>
+        <span class="sep">·</span>
+        <span id="study-realm-label">AYT</span>
+      </div>
+      <div class="tag-row">
+        <button type="button" class="btn-video btn-sm hidden" id="btn-study-open-video">Ders Videosu</button>
+        <span class="tag sage hidden" id="study-quarantine-tag">Karantina +25%</span>
+        <button type="button" class="btn-subtle btn-sm" id="btn-minimize-study">Küçült</button>
+      </div>
+    </div>
+
+    <div class="study-center">
+      <div class="study-boss-head">
+        <div class="study-boss-title-row">
+          <h1 class="serif-title" id="study-boss-name">Organik Kimyaya Giriş</h1>
+          <span class="tier-badge" id="study-boss-tier">Aktif</span>
+        </div>
+        <p class="muted-sm" id="study-topic-label">AYT Kimya · Organik Kimyaya Giriş</p>
+      </div>
+
+      <div class="study-stage" id="study-stage">
+        <div class="study-sprite-wrap" id="study-sprite-wrap"></div>
+        <div class="slash-fx hidden" id="study-slash-fx" aria-hidden="true"></div>
+        <div class="damage-float-layer" id="study-damage-layer"></div>
+        <div class="study-hp-wrap">
+          <div class="boss-hp-head">
+            <span class="muted-xs" id="study-boss-bounty">Konu ilerlemesi</span>
+            <strong class="mono boss-hp-num" id="study-hp-text">90 / 100</strong>
+          </div>
+          <div class="boss-hp-track">
+            <div class="boss-hp-ghost" id="study-hp-ghost" style="width: 90%"></div>
+            <div class="boss-hp-fill" id="study-hp-fill" style="width: 90%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-clock-area" id="study-clock-area">
+        <div class="study-clock mono" id="study-clock">00:00</div>
+        <div class="study-hint" id="study-hint">Süre baskısı yok — konuyu kökünden kavra, bitince kaydet.</div>
+        <div class="study-controls" id="study-controls">
+          <button type="button" class="btn-subtle study-btn" id="btn-study-pause">Duraklat</button>
+          <button type="button" class="btn-gold study-btn" id="btn-study-finish">Oturumu Bitir</button>
+        </div>
+      </div>
+
+      <!-- 3-Choice Post-Study Finish Panel -->
+      <div class="study-finish-panel hidden" id="study-finish-panel">
+        <div class="finish-head">
+          <strong>Çalışma nasıl sonuçlandı?</strong>
+          <span class="tag mono" id="study-finish-dur">00:00</span>
+        </div>
+        <div class="outcome-grid" id="study-outcome-grid" role="radiogroup" aria-label="Görev sonucu">
+          <button type="button" class="outcome-btn active" data-outcome="done">Bitti (Tamamlandı)</button>
+          <button type="button" class="outcome-btn" data-outcome="partial">Yarım Kaldı</button>
+          <button type="button" class="outcome-btn" data-outcome="skip">Atla (İhtiyaç Yok)</button>
+        </div>
+        <div class="feeling-grid" id="study-feeling-grid">
+          <button type="button" class="feeling-btn flow study-strike-btn" data-feeling="flow">
+            <span class="dot sage"></span>
+            <strong>Anladım</strong>
+            <small>Temiz geçti</small>
+          </button>
+          <button type="button" class="feeling-btn grind study-strike-btn" data-feeling="grind">
+            <span class="dot amber"></span>
+            <strong>Zorladı</strong>
+            <small>Çözerek oturdu</small>
+          </button>
+          <button type="button" class="feeling-btn fog study-strike-btn" data-feeling="fog">
+            <span class="dot rose"></span>
+            <strong>Tekrar Lazım</strong>
+            <small>2g sonra tekrar</small>
+          </button>
+        </div>
+        <div class="study-finish-options">
+          <input type="text" id="study-stopped-page" class="finish-note-input hidden" placeholder="Kaldığın sayfa (ör. s. 12 — yarın oradan devam)" />
+          <label class="kill-toggle" id="study-kill-wrap">
+            <input type="checkbox" id="study-kill-boss" />
+            <span><strong>Konuyu Tamamlandı İşaretle</strong> — Konu ilerlemesini %100 yap</span>
+          </label>
+          <input type="text" id="study-note" class="finish-note-input" placeholder="Opsiyonel kısa not (otomatik Gelen Kutusuna düşer)" />
+          <button type="button" class="btn-subtle hidden" id="btn-study-skip-confirm">Bu Görevi Atla (Snapshot Almadan)</button>
+        </div>
+        <button type="button" class="btn-subtle btn-sm" id="btn-study-resume-cancel" style="align-self:center;">← Çalışmaya Devam Et</button>
+      </div>
+
+      <div class="study-result-panel hidden" id="study-result-panel">
+        <div class="study-result-title serif-title" id="study-result-title">Kaydedildi</div>
+        <p class="muted-sm" id="study-result-sub"></p>
+        <div class="study-controls" style="margin-top:8px;">
+          <button type="button" class="btn-subtle study-btn" id="btn-study-go-analysis">Analiz Sekmesine Git</button>
+          <button type="button" class="btn-gold study-btn" id="btn-study-exit">Bugün Ekranına Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN EDITORIAL PRESENTATION PLAYER -->
+  <div class="deck-overlay hidden" id="deck-overlay" role="dialog" aria-modal="true" aria-label="Sunum Oynatıcı">
+    <div class="deck-topbar">
+      <div class="deck-topbar-left">
+        <span class="tag gold" id="deck-kind-badge">TEST ANALİZİ</span>
+        <strong class="deck-top-title" id="deck-top-title">Sunum</strong>
+      </div>
+      <div class="deck-segments" id="deck-segments"></div>
+      <div class="deck-topbar-right">
+        <span class="mono muted-xs" id="deck-slide-counter">1 / 1</span>
+        <button type="button" class="btn-subtle btn-xs" id="btn-deck-close">Kapat (ESC)</button>
+      </div>
+    </div>
+    <div class="deck-stage" id="deck-stage"></div>
+    <div class="deck-footer">
+      <button type="button" class="btn-subtle btn-sm" id="btn-deck-prev">← Geri</button>
+      <div class="deck-hint muted-xs" id="deck-step-hint">Sonraki adım için sahneye tıkla veya → tuşuna bas</div>
+      <button type="button" class="btn-gold btn-sm" id="btn-deck-next">İleri →</button>
+    </div>
+  </div>
+
+  <!-- TOPIC PICKER MODAL -->
+  <div class="modal-backdrop hidden" id="boss-picker-modal">
+    <div class="modal modal-wide">
+      <div class="card-head">
+        <h3 class="serif-title">Çalışma Konusu Seç</h3>
+        <button type="button" class="icon-btn" id="btn-close-boss-picker">✕</button>
+      </div>
+      <div id="boss-picker-list" class="picker-list"></div>
+    </div>
+  </div>
+
+  <!-- REMEDIAL QUIZ MODAL -->
+  <div class="modal-backdrop hidden" id="quiz-modal">
+    <div class="modal modal-wide">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow" id="quiz-modal-meta">TELAFİ QUİZİ</span>
+          <h3 class="serif-title" id="quiz-modal-title">Telafi Quizi</h3>
+          <p class="muted-sm" id="quiz-modal-sub"></p>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close-quiz">✕</button>
+      </div>
+      <div id="quiz-result-banner" class="combat-log hidden"></div>
+      <div id="quiz-questions-wrap" class="quiz-questions-wrap"></div>
+      <div class="btn-row" style="justify-content:flex-end;margin-top:16px;">
+        <button type="button" class="btn-subtle" id="btn-cancel-quiz">Kapat</button>
+        <button type="button" class="btn-gold" id="btn-submit-quiz">Cevapları Kontrol Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK-IN MODAL -->
+  <div class="modal-backdrop hidden" id="checkin-modal">
+    <div class="modal">
+      <div class="card-head">
+        <h3 class="serif-title">Günlük Check-in</h3>
+        <button type="button" class="icon-btn" id="btn-close-checkin">✕</button>
+      </div>
+      <form id="form-checkin" class="stack-form">
+        <label>
+          <span>Odak Durumu: <strong class="mono" id="chk-energy-val">6</strong> / 10</span>
+          <input type="range" name="energy" id="chk-energy-range" min="1" max="10" value="6" />
+        </label>
+        <label><span>Engel / Sürtünme</span><input type="text" name="friction" placeholder="Örn: Başlamakta zorlanıyorum / Yok" /></label>
+        <label><span>Kısa Not</span><textarea name="note" rows="2" placeholder="Bugünkü planın..."></textarea></label>
+        <button type="submit" class="btn-gold full">Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION (Thumb-friendly · visible ≤ 640px) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobil alt menü">
+    <button type="button" class="mobile-nav-btn active" data-tab="command" aria-label="Bugün">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="m-lbl">Bugün</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="map" aria-label="Yol Haritası">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span class="m-lbl">Harita</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="radar" aria-label="PDF Radar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="m-lbl">PDF</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="loot" aria-label="Analiz ve Ders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span class="m-lbl">Analiz</span>
+      <span class="mobile-nav-dot hidden" id="mobile-dot-loot"></span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="analytics" aria-label="Metrikler">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span class="m-lbl">Metrik</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-tab="shop" aria-label="Ödüller">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span class="m-lbl">Ödül</span>
+    </button>
+  </nav>
+
+  <script>window.__NEURO_MOBILE_APK__ = true; window.__NEURO_APP_VERSION__ = "1.0.0"; window.__NEURO_BUILT_AT__ = "25.12 18:22";</script>
+  <script src="/mobile-bridge.js"></script>
+  <script src="/icons.js"></script>
+  <script src="/app.js"></script>
+  <script>
+    (function () {
+      var mBtns = document.querySelectorAll(".mobile-nav-btn[data-tab]");
+      var dTabs = document.querySelectorAll(".nav-tab[data-tab]");
+      function syncMobileNav(tab) {
+        mBtns.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === tab); });
+      }
+      mBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          var target = document.querySelector('.nav-tab[data-tab="' + b.dataset.tab + '"]');
+          if (target) target.click();
+          syncMobileNav(b.dataset.tab);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+      dTabs.forEach(function (t) {
+        t.addEventListener("click", function () { syncMobileNav(t.dataset.tab); });
+      });
+      // Mirror due-mistake badge dot to mobile bottom nav
+      var lootBadge = document.getElementById("badge-due-mistakes");
+      var mDot = document.getElementById("mobile-dot-loot");
+      if (lootBadge && mDot && window.MutationObserver) {
+        new MutationObserver(function () {
+          mDot.classList.toggle("hidden", lootBadge.classList.contains("hidden"));
+        }).observe(lootBadge, { attributes: true, attributeFilter: ["class"] });
+      }
+      // Register Service Worker for offline PWA usage
+      if (false && "serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

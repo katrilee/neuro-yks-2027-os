@@ -25,6 +25,21 @@ vault/test_snapshots/*
 coach/council/reports/*
 !coach/council/reports/.gitkeep
 
+# Android APK Build Artifacts & Signing Secrets
+mobile_apk/.gradle/
+mobile_apk/build/
+mobile_apk/app/build/
+mobile_apk/local.properties
+mobile_apk/keystore/*
+!mobile_apk/keystore/.gitkeep
+mobile_apk/app/src/main/assets/seed/*
+!mobile_apk/app/src/main/assets/seed/.gitkeep
+mobile_apk/app/src/main/assets/media/quiz-crops/
+*.jks
+*.keystore
+signing.properties
+*.apk
+
 # PWA Deploy / Wrangler
 dist_pwa/
 .wrangler/

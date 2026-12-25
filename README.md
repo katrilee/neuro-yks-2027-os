@@ -9,6 +9,7 @@
 - **Oyunlaştırma & Sefer Haritası:** XP, Seviye, Nöro-Kredi (`NC`), Ödül Dükkanı, Boss Arena ve 7 biyomlu 3D Saga Patikası.
 - **6 Odak & Sürdürülebilirlik Kalkanı:** Yukarı sayan özgür akış kronometresi, 3'lü kavrama hissi, günde max 1 sıkıcı mikro doz, Hata = Loot (`+15 XP / +10 NC`), Akıllı Fren (burnout önleyici) ve Telefon Karantinası (`1.25x Buff`).
 - **Otomatik Günlük Eksik Dağıtımı:** Kaçan veya yarım kalan görevleri hiçbir günü boğmadan gelecek günlere dengeli dağıtır.
+- **Opsiyonel Android Telefon APK (`mobile_apk/`):** Offline-first APK derleyicisi (`TELEFON_APK_BUILD.bat` / `python app/build_apk.py`) ve Wi-Fi senkronizasyonu (`app/mobile_sync.py`).
 - **6 Uzman Koç Konseyi:** *"konseyi topla"* dediğinde 6 bağımsız AI rolüyle nesnel haftalık değerlendirme üretir.
 
 ## Hızlı Başlangıç (Antigravity ile Otomatik Kurulum)
@@ -26,7 +27,8 @@
 - Tarayıcıda `http://127.0.0.1:8727` açılır.
 
 ## Klasör Yapısı
-- `app/` — Python sunucu, oyunlaştırma/planlama motoru ve Web OS arayüzü (`app/web/`)
+- `app/` — Python sunucu, oyunlaştırma/planlama motoru, APK/PWA derleyicileri ve Web OS arayüzü (`app/web/`)
+- `mobile_apk/` — Temiz Android APK kaynak projesi (kişisel keystore/seed içermez)
 - `vault/` — Temiz (fresh) JSON şablonları
 - `coach/` — Sistem mimarisi, teşhis protokolleri ve 6 uzman koç tanımları
 - `.agents/` — Kalıcı AI koç kuralları ve `yks-coach-council` skill dosyası

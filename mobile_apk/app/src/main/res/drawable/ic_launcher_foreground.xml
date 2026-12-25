@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer crisp gold hexagon matching NEURO-YKS 27 PC brand mark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,28 L76.5,41 L76.5,67 L54,80 L31.5,67 L31.5,41 Z"
+        android:strokeColor="#D2B27C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.5" />
+    <!-- Inner filled translucent hexagon -->
+    <path
+        android:fillColor="#47D2B27C"
+        android:pathData="M54,40 L66,47 L66,61 L54,68 L42,61 L42,47 Z"
+        android:strokeColor="#DFC392"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.0" />
+</vector>

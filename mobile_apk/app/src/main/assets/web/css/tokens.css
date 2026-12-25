@@ -1,0 +1,130 @@
+/* NEURO-YKS 2027 — Design Tokens (Soft Warm Slate Dark & Warm Paper Light) */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+:root,
+[data-theme="dark"] {
+  --bg: #131417;
+  --bg-elevated: #17191d;
+  --surface: #1b1d22;
+  --surface-2: #22252b;
+  --surface-hover: #292d35;
+  --surface-glass: rgba(23, 25, 29, 0.80);
+
+  --line-subtle: rgba(255, 255, 255, 0.055);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #eceae5;
+  --text-soft: #c9c6be;
+  --muted: #93938e;
+  --muted-2: #66686d;
+
+  /* Soft, low-fatigue editorial accents (zero neon!) */
+  --gold: #d2b27c;
+  --gold-strong: #dfc392;
+  --gold-soft: rgba(210, 178, 124, 0.13);
+  --gold-line: rgba(210, 178, 124, 0.28);
+
+  --sage: #73b794;
+  --sage-soft: rgba(115, 183, 148, 0.13);
+  --sage-line: rgba(115, 183, 148, 0.30);
+
+  --amber: #d6a168;
+  --amber-soft: rgba(214, 161, 104, 0.13);
+  --amber-line: rgba(214, 161, 104, 0.30);
+
+  --crimson: #cf7676;
+  --crimson-soft: rgba(207, 118, 118, 0.13);
+  --crimson-line: rgba(207, 118, 118, 0.30);
+
+  --blue: #80aad6;
+  --blue-soft: rgba(128, 170, 214, 0.13);
+  --blue-line: rgba(128, 170, 214, 0.28);
+
+  /* Compatibility aliases for existing JS/SVG hooks */
+  --border: var(--line-subtle);
+  --border-strong: var(--line-strong);
+  --ink-on-accent: #181611;
+
+  /* Elevation */
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.48);
+
+  /* Ambient gentle glow */
+  --ambient-a: rgba(210, 178, 124, 0.055);
+  --ambient-b: rgba(115, 183, 148, 0.045);
+
+  /* Radii */
+  --r-xs: 7px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 22px;
+  --radius: var(--r-md);
+  --radius-sm: var(--r-sm);
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Palatino Linotype", serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.28, 0.64, 1);
+  --t-fast: 150ms;
+  --t-med: 240ms;
+  --t-slow: 380ms;
+
+  /* Layout */
+  --hud-h: 58px;
+  --max-w: 1320px;
+}
+
+[data-theme="light"] {
+  --bg: #f4f2ec;
+  --bg-elevated: #faf9f6;
+  --surface: #ffffff;
+  --surface-2: #f1eee8;
+  --surface-hover: #e9e5dc;
+  --surface-glass: rgba(250, 249, 246, 0.86);
+
+  --line-subtle: rgba(26, 28, 32, 0.06);
+  --line: rgba(26, 28, 32, 0.10);
+  --line-strong: rgba(26, 28, 32, 0.18);
+
+  --text: #1e2024;
+  --text-soft: #43464c;
+  --muted: #6c6e73;
+  --muted-2: #92949a;
+
+  --gold: #9a7438;
+  --gold-strong: #856129;
+  --gold-soft: rgba(154, 116, 56, 0.11);
+  --gold-line: rgba(154, 116, 56, 0.28);
+
+  --sage: #2f7d57;
+  --sage-soft: rgba(47, 125, 87, 0.10);
+  --sage-line: rgba(47, 125, 87, 0.28);
+
+  --amber: #ad6d2b;
+  --amber-soft: rgba(173, 109, 43, 0.10);
+  --amber-line: rgba(173, 109, 43, 0.26);
+
+  --crimson: #b34848;
+  --crimson-soft: rgba(179, 72, 72, 0.10);
+  --crimson-line: rgba(179, 72, 72, 0.26);
+
+  --blue: #3b6ea5;
+  --blue-soft: rgba(59, 110, 165, 0.10);
+  --blue-line: rgba(59, 110, 165, 0.24);
+
+  --ink-on-accent: #fffdf9;
+
+  --shadow-sm: 0 1px 4px rgba(24, 24, 28, 0.05), 0 4px 12px rgba(24, 24, 28, 0.03);
+  --shadow-md: 0 8px 28px rgba(24, 24, 28, 0.07);
+  --shadow-lg: 0 24px 64px rgba(24, 24, 28, 0.16);
+
+  --ambient-a: rgba(154, 116, 56, 0.06);
+  --ambient-b: rgba(47, 125, 87, 0.05);
+}

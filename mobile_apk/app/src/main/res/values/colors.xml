@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="neuro_bg_dark">#131417</color>
+    <color name="neuro_surface_dark">#1B1D22</color>
+    <color name="neuro_bg_light">#F4F2EC</color>
+    <color name="neuro_gold">#D2B27C</color>
+    <color name="neuro_sage">#73B794</color>
+</resources>

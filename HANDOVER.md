@@ -26,7 +26,7 @@ Kullanıcı bu dosyayı verdiğinde sırasıyla şu adımları uygula:
 1. **Ortamı Kontrol Et (Sıfır Bağımlılık)**
    - `python --version` ile Python 3.10+ yüklü mü kontrol et.
    - Çekirdek Web OS (`app/server.py` ve `app/engine.py`) **yalnızca Python standart kütüphanesiyle** çalışır; ek paket kurulumu gerekmez.
-   - **Tablet / PDF / XNotes / Syncthing / ADB / Android APK kurulumu YAPMA** — bu sürüm **yalnızca Web OS + AI sohbet koçluğu** içindir.
+   - **Tablet / PDF / XNotes / Syncthing / ADB kurulumu YAPMA** — bu sürüm **Web OS + AI sohbet koçluğu + isteğe bağlı Android Telefon APK** içindir.
 
 2. **Kişiselleştirme Görüşmesi Yap (Bölüm 3)**
    - **Varsayım yapma, şablon hedef veya kaynak uydurma.**
@@ -58,6 +58,8 @@ Kullanıcı bu dosyayı verdiğinde sırasıyla şu adımları uygula:
   - `app/server.py` — Yerel REST API & Web OS sunucusu (`127.0.0.1:8727`)
   - `app/engine.py` — XP / Nöro-Kredi / Seviye / Rozet oyunlaştırması, Tükenme Kalkanı, Boss Arena, otomatik günlük eksik dağıtımı (`reconcile`) ve CLI
   - `app/web/` — İnteraktif Web OS arayüzü (Günlük Program, Kronometre, Hata=Loot Kasası, Denemeler, Ödül Dükkanı, Sefer Haritası / Saga Patikası)
+  - `app/build_apk.py` + `TELEFON_APK_BUILD.bat` + `mobile_apk/` — Offline-first Android telefon APK derleyicisi ve kaynak projesi (gizli imzalama anahtarı/keystore içermez; kurulumda öğrenci kendi yerel anahtarını üretir)
+  - `app/mobile_sync.py` — Telefon APK / PWA ile yerel Web OS sunucusu arasında çift yönlü Wi-Fi senkronizasyonu
   - `app/build_pwa.py` + `deploy_pwa.bat` — İstersen paneli ücretsiz Cloudflare Pages'e yükleyip telefondan tarayıcıda açmak için (opsiyonel)
   - `.agents/rules/neuro-yks-coach.md` — Her yeni sohbette otomatik aktif olan kalıcı koçluk kuralı
   - `.agents/skills/yks-coach-council/SKILL.md` + `coach/council/` — *"konseyi topla"* dediğinde çalışan 6 uzman ajanlı paralel değerlendirme konseyi
@@ -93,6 +95,7 @@ AI asistanı kurulumda **ezbere bir plan çıkarmak yerine** aşağıdaki sorula
     - Kısa ve net aksiyon odaklı (*"programı güncelle, uzun yazma"*)?
     - Yoksa detaylı açıklama ve ara sıra motive edici mi?
     - Haftada bir **6 Uzman Koç Konseyi** ile sert/nesnel değerlendirme ister misin?
+13. **Telefon kullanımı nasıl olsun?** (Sadece bilgisayardan Web mi, yoksa **Android Telefon APK**'sı derleyelim mi — ya da tarayıcıdan PWA mı?)
 
 ---
 
@@ -182,7 +185,31 @@ AI asistanı kurulumda **ezbere bir plan çıkarmak yerine** aşağıdaki sorula
 
 ---
 
-## 6. Opsiyonel: Telefondan Web Olarak Erişme (PWA)
-Tabletin veya APK'ya ihtiyacın yok; istersen web panelini ücretsiz Cloudflare Pages'e yayınlayıp telefon tarayıcından *"Ana Ekrana Ekle"* diyebilirsin:
+## 6. Opsiyonel: Android Telefon APK Sistemi (Offline-First)
+
+Öğrenci telefonuna native APK kurmak isterse kendi Antigravity'si bu adımları tamamen otomatik halleder:
+
+1. **Ön Gereksinimler:**
+   - **Java JDK 17+** (`java -version`) ve `keytool`
+   - **Android SDK** (`ANDROID_HOME` veya `mobile_apk/local.properties` içinde `sdk.dir=...`)
+   - Eksikse Antigravity kullanıcıya hangi aracın eksik olduğunu bildirip kurulumuna rehberlik eder.
+2. **Kendi Yerel Keystore'unu Oluşturma (Gizlidir, Git'e Commit Edilmez!):**
+   - `python app/build_apk.py` (veya Windows'ta `TELEFON_APK_BUILD.bat`) ilk çalıştırıldığında `mobile_apk/keystore/` içinde öğrenciye özel taze bir release keystore ve `signing.properties` oluşturur.
+   - `mobile_apk/keystore/*`, `*.jks`, `signing.properties`, `*.apk`, `mobile_apk/local.properties` ve `mobile_apk/app/src/main/assets/seed/*` dosyaları `.gitignore` ile otomatik korunur.
+3. **Derleme & Güncelleme:**
+   - Öğrencinin `vault/*.json` verileri kişiselleştirildikten **sonra** derleme çalıştır:
+     ```bash
+     python app/build_apk.py
+     ```
+   - Çıktı: proje kökünde `NEURO-YKS-27.apk`.
+   - Telefona USB / WhatsApp / Drive ile atıp kurabilirsin.
+4. **Çift Yönlü Senkron (`app/mobile_sync.py`):**
+   - Telefon ve bilgisayar aynı Wi-Fi ağındayken ve `python app/server.py` açıkken APK içindeki ayarlardan PC'nin yerel IP:8727 adresiyle otomatik eşitlenir.
+   - İnternet veya PC kapalıyken **offline-first** çalışır; veriler telefonda tutulur, PC açılınca eşitlenir.
+
+---
+
+## 7. Opsiyonel: Telefondan Web Olarak Erişme (PWA)
+APK derlemek istemiyorsan web panelini ücretsiz Cloudflare Pages'e yayınlayıp telefon tarayıcısından *"Ana Ekrana Ekle"* diyebilirsin:
 - Windows: `deploy_pwa.bat`
 - Terminal: `python app/build_pwa.py`

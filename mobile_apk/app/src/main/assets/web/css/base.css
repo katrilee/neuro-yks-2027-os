@@ -1,0 +1,142 @@
+/* NEURO-YKS 2027 — Base Reset, Typography, Motion Preferences */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 15px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(900px 420px at 14% -4%, var(--ambient-a), transparent 65%),
+    radial-gradient(820px 380px at 88% -6%, var(--ambient-b), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.52;
+  padding-bottom: 72px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--t-slow) var(--ease-out), color var(--t-med) var(--ease-out);
+}
+
+/* Soft thin scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted-2); background-clip: content-box; }
+
+.hidden { display: none !important; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ui-icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
+.serif-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+  color: var(--text);
+}
+
+.gold-txt { color: var(--gold); }
+.crimson-txt { color: var(--crimson); }
+.sage-txt { color: var(--sage); }
+.amber-txt { color: var(--amber); }
+.blue-txt { color: var(--blue); }
+
+.muted-sm { color: var(--muted); font-size: 0.85rem; line-height: 1.48; }
+.muted-xs { color: var(--muted); font-size: 0.76rem; line-height: 1.42; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.sep { opacity: 0.35; }
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-line);
+  outline-offset: 2px;
+}
+
+a { color: var(--gold); text-decoration: none; }
+a:hover { color: var(--gold-strong); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared keyframes */
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.96) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes softPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.92); }
+}
+@keyframes calmBreathe {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 0.82; }
+}
+@keyframes studyFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes deckSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes deckStepIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes svgBarGrow { from { transform: scaleX(0.05); opacity: 0.4; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes svgLineDraw { to { stroke-dashoffset: 0; } }
+@keyframes mbArrowDrop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes stageFlash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+@keyframes bossIdleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes bossHitShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-7px) rotate(-1.5deg); }
+  55% { transform: translateX(6px) rotate(1deg); }
+  78% { transform: translateX(-3px); }
+}
+@keyframes slashSwipe {
+  0% { opacity: 0; transform: scale(0.75) rotate(-8deg); }
+  35% { opacity: 1; transform: scale(1.04) rotate(0deg); }
+  100% { opacity: 0; transform: scale(1.12) rotate(4deg); }
+}
+@keyframes dmgFloatUp {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+  22% { opacity: 1; transform: translate(-50%, -14px) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -56px) scale(0.95); }
+}
