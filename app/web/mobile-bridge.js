@@ -16,10 +16,22 @@
     pendingCount: 0,
     lastSyncAt: null,
     activeEndpoint: "",
+    syncMode: "", // cloud | lan | ""
     lastError: "",
+  };
+  let otaState = {
+    type: "idle",
+    hasUpdate: false,
+    progress: 0,
+    message: "",
+    release: null,
+    currentVersionName: window.__NEURO_APP_VERSION__ || "1.1.0",
+    currentVersionCode: 2,
   };
   let sheetOpen = false;
   let lastNotifiedTimerKey = "";
+  let lastAckedNativeRev = 0;
+  let applyingNativeSync = false;
 
   // ---------------- HELPERS ----------------
   function jsonRes(obj, status = 200) {
@@ -741,13 +753,21 @@
     return jsonRes(res, 200);
   };
 
-  // ---------------- NATIVE TIMER BRIDGE ----------------
-  function syncNativeTimerFromPayload(af) {
-    if (!AB || typeof AB.updateTimer !== "function") return;
+  // ---------------- NATIVE TIMER BRIDGE (Two-Way Authoritative Shade Control) ----------------
+  function initNativeRev() {
+    if (!AB || typeof AB.getNativeTimerState !== "function") return;
+    const snap = safeParse(AB.getNativeTimerState(), null);
+    if (snap && typeof snap.nativeRev === "number") {
+      lastAckedNativeRev = Math.max(lastAckedNativeRev, snap.nativeRev);
+    }
+  }
+
+  function syncNativeTimerFromPayload(af, force = false) {
+    if (applyingNativeSync || !AB || typeof AB.updateTimer !== "function") return;
     if (!af || (!af.running && Number(af.accumulated_sec || 0) <= 0)) {
-      if (lastNotifiedTimerKey !== "idle") {
+      if (force || lastNotifiedTimerKey !== "idle") {
         lastNotifiedTimerKey = "idle";
-        try { AB.updateTimer(false, "", "", 0, 0); } catch (_) {}
+        try { AB.updateTimer(false, "", "", 0, 0, 0, lastAckedNativeRev); } catch (_) {}
       }
       return;
     }
@@ -755,12 +775,95 @@
     const topic = String(af.topic || af.subject || "Odak Oturumu");
     const subject = String(af.subject || "YKS");
     const accSec = Math.max(0, Math.floor(Number(af.accumulated_sec || 0)));
+    const pausedTotalSec = Math.max(0, Math.floor(Number(af.paused_total_sec || 0)));
     const startEpochMs = running ? Date.now() - accSec * 1000 : 0;
-    const key = `${running}|${topic}|${Math.floor(accSec / 5)}`;
-    if (key === lastNotifiedTimerKey) return;
+    const key = `${running}|${subject}|${topic}|${running ? Math.floor(accSec / 5) : accSec}`;
+    if (!force && key === lastNotifiedTimerKey) return;
     lastNotifiedTimerKey = key;
-    try { AB.updateTimer(running, subject, topic, accSec, startEpochMs); } catch (_) {}
+    try {
+      AB.updateTimer(running, subject, topic, accSec, startEpochMs, pausedTotalSec, lastAckedNativeRev);
+    } catch (_) {}
   }
+
+  function applyNativeTimerSnapshot(snap) {
+    if (!snap || typeof snap !== "object") return;
+    if (typeof snap.nativeRev === "number" && snap.nativeRev >= lastAckedNativeRev) {
+      lastAckedNativeRev = snap.nativeRev;
+    }
+    if (typeof flowState === "undefined") return;
+    applyingNativeSync = true;
+    try {
+      if (!snap.active) {
+        if (flowState.running || Number(flowState.accumulatedSec || 0) > 0) {
+          flowState.running = false;
+          flowState.startedAtMs = null;
+          flowState.accumulatedSec = 0;
+          flowState.pausedAtMs = null;
+          flowState.pausedTotalSec = 0;
+          if (typeof flowInterval !== "undefined" && flowInterval) {
+            clearInterval(flowInterval);
+            flowInterval = null;
+          }
+          try { localStorage.setItem("neuro_yks_flow_sw_v3", JSON.stringify(flowState)); } catch (_) {}
+          if (typeof renderFlowStopwatchUI === "function") renderFlowStopwatchUI();
+        }
+        lastNotifiedTimerKey = "idle";
+        return;
+      }
+
+      const now = Date.now();
+      const acc = Math.max(0, Math.floor(Number(snap.accSec || 0)));
+      flowState.running = Boolean(snap.running);
+      flowState.accumulatedSec = acc;
+      flowState.pausedTotalSec = Math.max(0, Math.floor(Number(snap.pausedTotalSec || 0)));
+      if (snap.subject) flowState.subject = String(snap.subject);
+      if (snap.topic) flowState.topic = String(snap.topic);
+
+      if (flowState.running) {
+        flowState.startedAtMs = now;
+        flowState.pausedAtMs = null;
+        if (!flowState.sessionStartIso) flowState.sessionStartIso = localIsoNow();
+      } else {
+        flowState.startedAtMs = null;
+        flowState.pausedAtMs = snap.pausedAtMs ? Number(snap.pausedAtMs) : now;
+      }
+
+      lastNotifiedTimerKey = `${flowState.running}|${flowState.subject}|${flowState.topic}|${flowState.running ? Math.floor(acc / 5) : acc}`;
+      try { localStorage.setItem("neuro_yks_flow_sw_v3", JSON.stringify(flowState)); } catch (_) {}
+      if (typeof ensureFlowTick === "function") ensureFlowTick();
+      if (typeof renderFlowStopwatchUI === "function") renderFlowStopwatchUI();
+      if (typeof persistSessionToDisk === "function") persistSessionToDisk(false);
+    } finally {
+      applyingNativeSync = false;
+    }
+  }
+
+  window.__neuroSyncNativeTimer = function (rawJson) {
+    const snap = safeParse(rawJson, null);
+    if (!snap) return;
+    applyNativeTimerSnapshot(snap);
+  };
+
+  window.__neuroOnNotifAction = function (action, rawJson) {
+    const snap = safeParse(rawJson, null);
+    if (snap && snap.active) {
+      applyNativeTimerSnapshot(snap);
+    }
+    const runAction = () => {
+      if (action === "finish") {
+        if (typeof openStudyingState === "function") openStudyingState();
+        if (typeof openStudyFinishPanel === "function") openStudyFinishPanel();
+        if (typeof renderFlowStopwatchUI === "function") renderFlowStopwatchUI();
+      } else if (action === "open") {
+        if (typeof openStudyingState === "function") openStudyingState();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(runAction, 120), { once: true });
+    } else {
+      setTimeout(runAction, 80);
+    }
+  };
 
   function triggerSyncSoon() {
     if (AB && typeof AB.requestSync === "function") {
@@ -776,12 +879,12 @@
     updateSyncUi();
   }
 
-  // ---------------- UI CHROME (SYNC PILL + BOTTOM SHEET) ----------------
+  // ---------------- UI CHROME (SYNC PILL + OTA BANNER + BOTTOM SHEET) ----------------
   function labelForSync() {
     const p = Number(syncStatus.pendingCount || 0);
     if (syncStatus.state === "syncing") return "Eşitleniyor…";
     if (p > 0) return `${p} bekliyor`;
-    if (syncStatus.state === "online") return "PC Eşit";
+    if (syncStatus.state === "online") return syncStatus.syncMode === "lan" ? "PC Eşit" : "Bulut Eşit";
     if (syncStatus.state === "error") return "Hata";
     return "Çevrimdışı";
   }
@@ -902,22 +1005,50 @@
         </div>
 
         <div class="apk-section">
-          <div class="apk-section-title"><span>PC Sunucu Ayarları</span></div>
+          <div class="apk-section-title">
+            <span>Uygulama Güncelleme</span>
+            <span class="mono" id="apk-ota-ver">v${window.__NEURO_APP_VERSION__ || "1.1.0"}</span>
+          </div>
+          <div class="apk-test-msg" id="apk-ota-msg">Yeni APK sürümleri GitHub Releases üzerinden SHA-256 doğrulamalı olarak tek dokunuşla kurulur.</div>
+          <div class="apk-ota-changelog hidden" id="apk-ota-changelog"></div>
+          <div class="apk-ota-progress hidden" id="apk-ota-progress"><div class="apk-ota-progress-bar" id="apk-ota-bar"></div></div>
+          <div class="apk-actions-row">
+            <button type="button" class="btn-subtle" id="apk-btn-ota-check">Güncellemeyi Kontrol Et</button>
+            <button type="button" class="btn-gold hidden" id="apk-btn-ota-install">İndir &amp; Kur</button>
+          </div>
+        </div>
+
+        <div class="apk-section">
+          <div class="apk-section-title"><span>7/24 Bulut Senkron (Sıfır IP)</span></div>
           <div class="apk-field">
-            <label for="apk-cfg-lan">Ev Wi-Fi Adresi (LAN)</label>
-            <input type="url" id="apk-cfg-lan" placeholder="http://192.168.1.46:8727" />
+            <label for="apk-cfg-cloud">Bulut Senkron Adresi (PC kapalıyken bile çalışır)</label>
+            <input type="url" id="apk-cfg-cloud" placeholder="https://<senin-worker>.workers.dev" />
           </div>
           <div class="apk-field">
-            <label for="apk-cfg-remote">Uzaktan Adres (Opsiyonel · 4G/Okul · Tünel/VPN)</label>
-            <input type="url" id="apk-cfg-remote" placeholder="https://... veya http://26.x.x.x:8727" />
-          </div>
-          <div class="apk-field">
-            <label for="apk-cfg-token">Eşleştirme Anahtarı (Token)</label>
+            <label for="apk-cfg-cloudkey">Bulut Erişim Anahtarı</label>
             <div class="apk-input-row">
-              <input type="password" id="apk-cfg-token" placeholder="PC Token" />
-              <button type="button" class="btn-subtle btn-xs" id="apk-btn-tok-vis">Göster</button>
+              <input type="password" id="apk-cfg-cloudkey" placeholder="Öğrenci Anahtarı" />
+              <button type="button" class="btn-subtle btn-xs" id="apk-btn-ck-vis">Göster</button>
             </div>
           </div>
+          <details class="apk-advanced">
+            <summary>Gelişmiş: Yerel Ev Wi-Fi / VPN Yedek Ayarları (Opsiyonel)</summary>
+            <div class="apk-field">
+              <label for="apk-cfg-lan">Ev Wi-Fi Adresi (LAN)</label>
+              <input type="url" id="apk-cfg-lan" placeholder="Opsiyonel · boş bırakılabilir" />
+            </div>
+            <div class="apk-field">
+              <label for="apk-cfg-remote">Uzaktan Adres (Tünel / VPN)</label>
+              <input type="url" id="apk-cfg-remote" placeholder="Opsiyonel" />
+            </div>
+            <div class="apk-field">
+              <label for="apk-cfg-token">LAN Eşleştirme Anahtarı (Token)</label>
+              <div class="apk-input-row">
+                <input type="password" id="apk-cfg-token" placeholder="PC Token" />
+                <button type="button" class="btn-subtle btn-xs" id="apk-btn-tok-vis">Göster</button>
+              </div>
+            </div>
+          </details>
           <div class="apk-actions-row">
             <button type="button" class="btn-subtle" id="apk-btn-save-cfg">Ayarları Kaydet &amp; Eşitle</button>
           </div>
@@ -926,12 +1057,26 @@
     `;
     document.body.appendChild(backdrop);
 
+    // Floating in-app OTA banner at top of main content (visible only when newer APK exists)
+    const mainEl = document.querySelector(".container") || document.body;
+    if (!document.getElementById("apk-ota-banner")) {
+      const ban = document.createElement("div");
+      ban.id = "apk-ota-banner";
+      ban.className = "apk-ota-banner hidden";
+      ban.innerHTML = `<div><strong id="apk-ota-banner-title">Yeni güncelleme hazır</strong><small id="apk-ota-banner-sub">Verilerin korunarak güncellenir.</small></div><button type="button" class="btn-gold btn-xs" id="apk-ota-banner-btn">Güncelle</button>`;
+      mainEl.insertBefore(ban, mainEl.firstChild);
+      ban.querySelector("#apk-ota-banner-btn").addEventListener("click", () => {
+        openSyncSheet();
+        renderOtaUi();
+      });
+    }
+
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop) closeSyncSheet();
     });
     document.getElementById("apk-sheet-close").addEventListener("click", closeSyncSheet);
     document.getElementById("apk-btn-sync-now").addEventListener("click", () => {
-      setMsg("PC ile eşitleniyor…", "");
+      setMsg("Eşitleniyor…", "");
       if (AB && typeof AB.requestSync === "function") AB.requestSync(true);
     });
     document.getElementById("apk-btn-test-conn").addEventListener("click", () => {
@@ -941,6 +1086,20 @@
     });
     document.getElementById("apk-btn-save-cfg").addEventListener("click", () => {
       saveSettingsFromSheet(true);
+    });
+    document.getElementById("apk-btn-ota-check").addEventListener("click", () => {
+      otaState = { ...otaState, type: "checking", message: "Yeni sürüm kontrol ediliyor…" };
+      renderOtaUi();
+      if (AB && typeof AB.checkForUpdate === "function") AB.checkForUpdate(true);
+    });
+    document.getElementById("apk-btn-ota-install").addEventListener("click", () => {
+      if (AB && typeof AB.installLatestUpdate === "function") AB.installLatestUpdate();
+    });
+    document.getElementById("apk-btn-ck-vis").addEventListener("click", (e) => {
+      const inp = document.getElementById("apk-cfg-cloudkey");
+      const show = inp.type === "password";
+      inp.type = show ? "text" : "password";
+      e.target.textContent = show ? "Gizle" : "Göster";
     });
     document.getElementById("apk-btn-tok-vis").addEventListener("click", (e) => {
       const inp = document.getElementById("apk-cfg-token");
@@ -981,16 +1140,65 @@
   }
 
   function saveSettingsFromSheet(syncAfter) {
+    const cloudUrl = document.getElementById("apk-cfg-cloud").value.trim();
+    const cloudKey = document.getElementById("apk-cfg-cloudkey").value.trim();
     const lan = document.getElementById("apk-cfg-lan").value.trim();
     const remote = document.getElementById("apk-cfg-remote").value.trim();
     const token = document.getElementById("apk-cfg-token").value.trim();
     if (AB && typeof AB.saveSettings === "function") {
-      AB.saveSettings(lan, remote, token);
+      AB.saveSettings(cloudUrl, cloudKey, lan, remote, token);
       setMsg("Ayarlar kaydedildi.", "ok");
       if (syncAfter && typeof AB.requestSync === "function") {
         setTimeout(() => AB.requestSync(true), 120);
       }
     }
+  }
+
+  function renderOtaUi() {
+    const banner = document.getElementById("apk-ota-banner");
+    const verEl = document.getElementById("apk-ota-ver");
+    const msgEl = document.getElementById("apk-ota-msg");
+    const logEl = document.getElementById("apk-ota-changelog");
+    const progWrap = document.getElementById("apk-ota-progress");
+    const barEl = document.getElementById("apk-ota-bar");
+    const instBtn = document.getElementById("apk-btn-ota-install");
+    const chkBtn = document.getElementById("apk-btn-ota-check");
+
+    if (verEl) verEl.textContent = `v${otaState.currentVersionName} (${otaState.currentVersionCode})`;
+    if (banner) {
+      if (otaState.hasUpdate && otaState.release) {
+        banner.classList.remove("hidden");
+        const bt = document.getElementById("apk-ota-banner-title");
+        const bs = document.getElementById("apk-ota-banner-sub");
+        if (bt) bt.textContent = `Yeni sürüm hazır: v${otaState.release.versionName}`;
+        if (bs) bs.textContent = "Tek dokunuşla SHA-256 doğrulamalı güncelle · Verilerin korunur.";
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+    if (msgEl && otaState.message) {
+      msgEl.textContent = otaState.message;
+      msgEl.className = "apk-test-msg" + (otaState.type === "error" ? " err" : (otaState.type === "available" || otaState.type === "up_to_date" || otaState.type === "installing") ? " ok" : "");
+    }
+    if (logEl) {
+      const notes = otaState.release && otaState.release.changelog;
+      if (otaState.hasUpdate && notes) {
+        logEl.textContent = notes;
+        logEl.classList.remove("hidden");
+      } else {
+        logEl.classList.add("hidden");
+      }
+    }
+    if (progWrap && barEl) {
+      const busyDl = otaState.type === "downloading" || otaState.type === "verifying" || otaState.type === "installing";
+      progWrap.classList.toggle("hidden", !busyDl);
+      barEl.style.width = `${Math.max(0, Math.min(100, Number(otaState.progress || 0)))}%`;
+    }
+    if (instBtn) {
+      instBtn.classList.toggle("hidden", !otaState.hasUpdate);
+      instBtn.disabled = otaState.type === "downloading" || otaState.type === "verifying";
+    }
+    if (chkBtn) chkBtn.disabled = otaState.type === "checking" || otaState.type === "downloading";
   }
 
   function describeOutboxOp(op) {
@@ -1016,7 +1224,7 @@
     const pend = document.getElementById("apk-st-pending");
     const last = document.getElementById("apk-st-last");
     const ep = document.getElementById("apk-sheet-endpoint");
-    if (conn) conn.textContent = syncStatus.state === "online" ? "PC Bağlı" : syncStatus.state === "syncing" ? "Eşitleniyor" : syncStatus.state === "error" ? "Hata" : "Çevrimdışı";
+    if (conn) conn.textContent = syncStatus.state === "online" ? (syncStatus.syncMode === "lan" ? "PC Bağlı" : "Bulut Bağlı") : syncStatus.state === "syncing" ? "Eşitleniyor" : syncStatus.state === "error" ? "Hata" : "Çevrimdışı";
     if (pend) pend.textContent = `${Number(syncStatus.pendingCount || 0)} işlem`;
     if (last) last.textContent = fmtShortTime(syncStatus.lastSyncAt);
     if (ep) ep.textContent = syncStatus.activeEndpoint || "Bağlı değil";
@@ -1047,17 +1255,29 @@
     }
     if (syncStatus.lastError && syncStatus.state === "error") {
       setMsg("Son hata: " + syncStatus.lastError, "err");
+    } else if (syncStatus.state === "online") {
+      setMsg(syncStatus.syncMode === "lan" ? "PC ile yerel ağ üzerinden eşitlendi." : "7/24 Bulut ile eşitlendi — PC kapalı olsa bile çalışır.", "ok");
     }
+    renderOtaUi();
   }
 
   function openSyncSheet() {
     buildSyncSheet();
     if (AB && typeof AB.getSettings === "function") {
       const cfg = safeParse(AB.getSettings(), {}) || {};
+      document.getElementById("apk-cfg-cloud").value = cfg.cloudUrl || "";
+      document.getElementById("apk-cfg-cloudkey").value = cfg.cloudKey || "";
       document.getElementById("apk-cfg-lan").value = cfg.lanUrl || "";
       document.getElementById("apk-cfg-remote").value = cfg.remoteUrl || "";
       document.getElementById("apk-cfg-token").value = cfg.token || "";
       document.getElementById("apk-cfg-keepon").checked = Boolean(cfg.keepScreenOn);
+    }
+    if (AB && typeof AB.getAppInfo === "function") {
+      const info = safeParse(AB.getAppInfo(), null);
+      if (info) {
+        otaState.currentVersionName = info.versionName || otaState.currentVersionName;
+        otaState.currentVersionCode = info.versionCode || otaState.currentVersionCode;
+      }
     }
     sheetOpen = true;
     refreshNativeSyncStatus();
@@ -1089,17 +1309,21 @@
 
   window.__neuroOnSyncComplete = function (rawJson) {
     const info = safeParse(rawJson, {}) || {};
-    // Invalidate cached keys so fresh PC state loads cleanly
+    const changed = info.dataChanged !== false;
+    refreshNativeSyncStatus();
+    if (!changed) return;
+
+    // Invalidate cached keys so fresh DB snapshot loads cleanly
     delete MEMORY_CACHE["state"];
     delete MEMORY_CACHE["radar"];
     delete MEMORY_CACHE["mastery"];
     delete MEMORY_CACHE["decks"];
     delete MEMORY_CACHE["books_toc"];
     delete MEMORY_CACHE["auto_status"];
+    Object.keys(MEMORY_CACHE).forEach((k) => { if (k.startsWith("deck:")) delete MEMORY_CACHE[k]; });
 
-    refreshNativeSyncStatus();
     if (info.applied && Number(info.applied) > 0 && typeof window.toast === "function") {
-      window.toast(`PC eşitlendi (${info.applied} işlem aktarıldı).`, "sage");
+      window.toast(info.mode === "cloud" ? `Buluta aktarıldı (${info.applied} işlem).` : `PC eşitlendi (${info.applied} işlem aktarıldı).`, "sage");
     }
     // Reload live UI safely without interrupting an active study overlay or deck player
     const deckOpen = !document.getElementById("deck-overlay")?.classList.contains("hidden");
@@ -1109,6 +1333,22 @@
     } else {
       updateSyncUi();
     }
+  };
+
+  window.__neuroOnOtaEvent = function (rawJson) {
+    const ev = safeParse(rawJson, null);
+    if (!ev) return;
+    if (ev.type === "available") {
+      otaState = { ...otaState, ...ev, hasUpdate: true };
+      if (typeof window.toast === "function" && ev.release) {
+        window.toast(`Yeni güncelleme hazır: v${ev.release.versionName}`, "gold");
+      }
+    } else if (ev.type === "up_to_date" || ev.type === "no_release") {
+      otaState = { ...otaState, ...ev, hasUpdate: false };
+    } else if (ev.type === "downloading" || ev.type === "verifying" || ev.type === "installing" || ev.type === "checking" || ev.type === "error" || ev.type === "permission_needed") {
+      otaState = { ...otaState, ...ev };
+    }
+    renderOtaUi();
   };
 
   window.__neuroOnTestResult = function (rawJson) {
@@ -1214,13 +1454,36 @@
       }
     }, true);
 
-    // Keep foreground notification accurate on Android while timer runs
+    // Instant notification sync whenever app starts/pauses/resumes/resets/finishes stopwatch
+    initNativeRev();
+    if (typeof window.saveFlowState === "function") {
+      const origSaveFlowState = window.saveFlowState;
+      window.saveFlowState = function (syncDisk) {
+        const res = origSaveFlowState.call(this, syncDisk);
+        try {
+          if (typeof window.buildActiveFlowPayload === "function") {
+            syncNativeTimerFromPayload(window.buildActiveFlowPayload(), true);
+          }
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    // Also reconcile immediately if native notification holds a newer Pause/Resume state
+    if (AB && typeof AB.getNativeTimerState === "function") {
+      const snap = safeParse(AB.getNativeTimerState(), null);
+      if (snap && snap.active) {
+        applyNativeTimerSnapshot(snap);
+      }
+    }
+
+    // Lightweight safety heartbeat (updates notification progress/state if anything drifted)
     setInterval(() => {
       try {
         if (typeof window.buildActiveFlowPayload === "function") {
-          syncNativeTimerFromPayload(window.buildActiveFlowPayload());
+          syncNativeTimerFromPayload(window.buildActiveFlowPayload(), false);
         }
       } catch (_) {}
-    }, 5000);
+    }, 2000);
   });
 })();

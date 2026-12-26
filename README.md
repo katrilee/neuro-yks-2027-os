@@ -112,9 +112,9 @@ flowchart LR
 - Tarayıcıda **`http://127.0.0.1:8727`** açılır.
 - **Sohbetten canlı yönetim:** AI koçun `vault/*.json` dosyalarını güncellediğinde tarayıcı **3 saniye içinde** otomatik yenilenir (`GET /api/version`).
 
-### Telefondan Kullanım (Opsiyonel)
-- **Seçenek A — Ücretsiz Web / PWA:** `deploy_pwa.bat` (veya `python app/build_pwa.py`) ile statik PWA paketleyip Cloudflare Pages'e yükleyip telefondan *"Ana Ekrana Ekle"* diyebilirsin.
-- **Seçenek B — Native Android APK (Offline-First):** `TELEFON_APK_BUILD.bat` / `python app/build_apk.py` ile `mobile_apk/` içinden kendi yerel keystore'unla `NEURO-YKS-27.apk` derleyebilirsin (`app/mobile_sync.py` üzerinden aynı Wi-Fi'de PC ile çift yönlü eşitlenir; keystore ve kişisel veriler `.gitignore` ile korunur).
+### Telefondan / Tabletten Kullanım (Opsiyonel — v1.2.0)
+- **Önerilen — Native Android APK (Offline-First + 7/24 Sıfır-IP Bulut):** `TELEFON_APK_BUILD.bat` / `python app/build_apk.py` ile kendi yerel keystore'unla `NEURO-YKS-27.apk` derleyebilirsin. **Üstte sabitlenen sessiz kronometre bildirimi** (`Duraklat` / `Devam Et` / `Bitir`), hash-delta senkron ve SHA-256 doğrulamalı OTA güncelleyici dahildir. PC kapalıyken bile çalışması için `scripts/setup-cloud.ps1` ile kendi ücretsiz **Cloudflare Workers + D1** hattını tek komutla kurabilirsin (detaylar: [HANDOVER.md](HANDOVER.md#6-android-telefon--tablet-apk-sistemi-offline-first--v120)).
+- **Alternatif — Statik Web / PWA:** `deploy_pwa.bat` (veya `python app/build_pwa.py`). *(Not: bazı Türkiye ISS'lerinde `*.pages.dev` engellendiği için APK + `*.workers.dev` önerilir.)*
 
 ### Yararlı Terminal Komutları
 ```bash

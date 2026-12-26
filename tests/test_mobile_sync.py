@@ -107,6 +107,16 @@ class MobileSyncTest(unittest.TestCase):
         before_mins = engine.read_vault("profile")["gamification"]["stats"]["total_focus_minutes"]
         sprint = engine.read_vault("sprint")
         target_mid = next((m["id"] for m in sprint["missions"] if not m.get("done")), None)
+        if not target_mid:
+            target_mid = "m_synth_today"
+            sprint["missions"].append({
+                "id": target_mid, "order_step": 1, "category": "main",
+                "subject": "Matematik", "source": "Test", "title": "Sentetik Test Görevi",
+                "detail": "Temp vault testi", "xp": 50, "gold": 30, "load_points": 20,
+                "boss_id": None, "boss_damage": 0, "done": False, "completed_at": None,
+                "topic_id": None, "est_minutes": 30,
+            })
+            engine.write_vault("sprint", sprint)
         self.assertIsNotNone(target_mid)
 
         ops = [
@@ -202,7 +212,20 @@ class MobileSyncTest(unittest.TestCase):
             if other_mid:
                 break
         if not other_mid:
-            self.skipTest("No undone future mission found for cross-day test")
+            other_mid = "m_synth_future"
+            ds.setdefault("days", []).append({
+                "date": "2027-01-15", "day_num": 2, "weekday_short": "Cum", "label": "15 Oca",
+                "tag": "normal", "theme_title": "Test", "note": "", "est_minutes": 30,
+                "rolled_out_count": 0,
+                "missions": [{
+                    "id": other_mid, "order_step": 1, "category": "main",
+                    "subject": "Geometri", "source": "Test", "title": "Cross-day sentetik",
+                    "detail": "", "xp": 40, "gold": 25, "load_points": 15,
+                    "boss_id": None, "boss_damage": 0, "done": False, "completed_at": None,
+                    "topic_id": None, "est_minutes": 15,
+                }],
+            })
+            (engine.VAULT_DIR / "daily_schedule.json").write_text(json.dumps(ds, ensure_ascii=False, indent=2), encoding="utf-8")
 
         res = mobile_sync.apply_sync_ops(
             [{

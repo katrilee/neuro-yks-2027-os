@@ -40,9 +40,15 @@ mobile_apk/app/src/main/assets/media/quiz-crops/
 signing.properties
 *.apk
 
-# PWA Deploy / Wrangler
+# PWA Deploy / Wrangler / Cloud Secrets
 dist_pwa/
 .wrangler/
+vault/cloud_sync.json
+vault/cloud_sync_state.json
+vault/apk_download.json
+worker_api/wrangler.toml
+worker_api/public/
+build/
 
 # OS / Editor
 .DS_Store

@@ -1,9 +1,22 @@
+import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
 
 plugins {
     id("com.android.application")
 }
+
+fun loadPropsBomSafe(file: File): Properties = Properties().apply {
+    if (file.exists()) {
+        val text = file.readText(Charsets.UTF_8).removePrefix("\uFEFF")
+        load(text.reader())
+    }
+}
+
+val versionProps = loadPropsBomSafe(file("version.properties"))
+val appVersionCode = (versionProps.getProperty("VERSION_CODE") ?: "1").trim().toInt()
+val appVersionName = (versionProps.getProperty("VERSION_NAME") ?: "1.2.0").trim()
+val githubReleaseRepo = (versionProps.getProperty("GITHUB_RELEASE_REPO") ?: "").trim()
 
 val keystorePropsFile = rootProject.file("keystore/signing.properties")
 val keystoreProps = Properties()
@@ -19,8 +32,9 @@ android {
         applicationId = "com.neuroyks.companion"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
+        buildConfigField("String", "GITHUB_RELEASE_REPO", "\"$githubReleaseRepo\"")
     }
 
     signingConfigs {
@@ -30,6 +44,9 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
             }
         }
     }
@@ -57,7 +74,7 @@ android {
     }
 
     buildFeatures {
-        buildConfig = false
+        buildConfig = true
         aidl = false
         shaders = false
     }

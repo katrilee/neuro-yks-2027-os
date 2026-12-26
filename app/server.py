@@ -24,6 +24,7 @@ WEB_DIR = APP_DIR / "web"
 sys.path.insert(0, str(APP_DIR))
 
 import auto_pipeline  # noqa: E402
+import cloud_sync  # noqa: E402
 import engine  # noqa: E402
 import mastery_engine  # noqa: E402
 import mobile_sync  # noqa: E402
@@ -80,6 +81,24 @@ def start_pdf_watcher_thread() -> None:
             time.sleep(4.0)
 
     threading.Thread(target=_loop, daemon=True, name="pdf-radar-watcher").start()
+
+
+def start_cloud_sync_thread() -> None:
+    """Pulls phone actions from Cloudflare D1 and pushes hash-verified DB deltas every 12s."""
+    def _loop() -> None:
+        time.sleep(2.5)
+        while True:
+            try:
+                cc = cloud_sync.load_sync_cfg()
+                if cc:
+                    pull_res = cloud_sync.pull_and_apply(cc)
+                    force = int(pull_res.get("applied_events", 0)) > 0
+                    cloud_sync.push_state(cc, force=force)
+            except Exception as exc:
+                print(f"[NEURO-CLOUD] Uyari: {exc}")
+            time.sleep(12.0)
+
+    threading.Thread(target=_loop, daemon=True, name="neuro-cloud-sync").start()
 
 
 class NeuroHandler(BaseHTTPRequestHandler):
@@ -209,6 +228,9 @@ class NeuroHandler(BaseHTTPRequestHandler):
             elif path == "/api/mobile/info":
                 port = self.server.server_port if hasattr(self.server, "server_port") else DEFAULT_PORT
                 self._send_json(mobile_sync.get_mobile_info(port=port, include_token=True))
+            elif path == "/api/cloud/status":
+                cc = cloud_sync.load_sync_cfg()
+                self._send_json({"ok": True, "configured": bool(cc), "sync_url": cc.get("sync_url") if cc else None})
             elif path == "/api/state":
                 self._send_json(engine.get_full_state())
             elif path == "/api/version":
@@ -316,6 +338,9 @@ class NeuroHandler(BaseHTTPRequestHandler):
                 )
             elif path == "/api/mobile/remote-url":
                 res = mobile_sync.set_remote_url(str(body.get("remote_url") or ""))
+            elif path == "/api/cloud/sync":
+                res = cloud_sync.sync_now(force_push=True)
+                res["state"] = engine.get_full_state()
             elif path == "/api/phone-lock":
                 res = engine.toggle_phone_lock(body.get("active"))
             elif path == "/api/spark":
@@ -569,6 +594,7 @@ def main() -> None:
     # Ensure mobile pairing token exists immediately on boot
     mobile_sync.load_sync_cfg()
     start_pdf_watcher_thread()
+    start_cloud_sync_thread()
     server = ThreadingHTTPServer((args.host, args.port), NeuroHandler)
     local_url = f"http://127.0.0.1:{args.port}"
     lan_info = mobile_sync.get_lan_urls(args.port)

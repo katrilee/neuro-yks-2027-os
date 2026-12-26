@@ -1,0 +1,15 @@
+# Copy to worker_api/wrangler.toml (gitignored!) and fill your own Worker name, D1 name, and D1 UUID.
+# Or run: powershell -ExecutionPolicy Bypass -File .\scripts\setup-cloud.ps1
+name = "YOUR-WORKER-NAME"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "YOUR-D1-NAME"
+database_id = "YOUR-D1-UUID"

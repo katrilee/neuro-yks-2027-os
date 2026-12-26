@@ -7,6 +7,7 @@ class AndroidBridge(
     private val activity: MainActivity,
     private val store: LocalStore,
     private val syncManager: SyncManager,
+    private val otaUpdater: OtaUpdater,
 ) {
 
     @JavascriptInterface
@@ -53,6 +54,8 @@ class AndroidBridge(
     fun getSettings(): String {
         val cfg = store.getSettings()
         return JSONObject()
+            .put("cloudUrl", cfg.cloudUrl)
+            .put("cloudKey", cfg.cloudKey)
             .put("lanUrl", cfg.lanUrl)
             .put("remoteUrl", cfg.remoteUrl)
             .put("token", cfg.token)
@@ -61,12 +64,13 @@ class AndroidBridge(
             .put("keepScreenOn", cfg.keepScreenOn)
             .put("lastSyncAt", cfg.lastSyncAt)
             .put("lastEndpoint", cfg.lastEndpoint)
+            .put("lastMode", cfg.lastMode)
             .toString()
     }
 
     @JavascriptInterface
-    fun saveSettings(lanUrl: String, remoteUrl: String, token: String) {
-        store.saveConnectionSettings(lanUrl, remoteUrl, token)
+    fun saveSettings(cloudUrl: String, cloudKey: String, lanUrl: String, remoteUrl: String, token: String) {
+        store.saveConnectionSettings(cloudUrl, cloudKey, lanUrl, remoteUrl, token)
     }
 
     @JavascriptInterface
@@ -91,16 +95,57 @@ class AndroidBridge(
     }
 
     @JavascriptInterface
+    fun getAppInfo(): String {
+        return JSONObject()
+            .put("versionCode", BuildConfig.VERSION_CODE)
+            .put("versionName", BuildConfig.VERSION_NAME)
+            .put("releaseRepo", BuildConfig.GITHUB_RELEASE_REPO)
+            .toString()
+    }
+
+    @JavascriptInterface
+    fun checkForUpdate(manual: Boolean) {
+        otaUpdater.checkAsync(manual)
+    }
+
+    @JavascriptInterface
+    fun installLatestUpdate() {
+        otaUpdater.downloadAndInstallAsync()
+    }
+
+    @JavascriptInterface
+    fun getNativeTimerState(): String {
+        return (activity.application as NeuroApp).timerStore.get().toJson().toString()
+    }
+
+    @JavascriptInterface
     fun updateTimer(
         running: Boolean,
         subject: String,
         topic: String,
         accSec: Long,
         startEpochMs: Long,
+        pausedTotalSec: Long,
+        jsAckedRev: Long,
     ) {
         if (running) {
             activity.ensureNotificationPermissionOnce()
         }
-        FocusTimerService.update(activity.applicationContext, running, subject, topic, accSec, startEpochMs)
+        val app = activity.application as NeuroApp
+        val updated = app.timerStore.applyFromJs(
+            running = running,
+            subject = subject,
+            topic = topic,
+            accSec = accSec,
+            startEpochMs = startEpochMs,
+            pausedTotalSec = pausedTotalSec,
+            jsAckedRev = jsAckedRev,
+        )
+        if (updated == null) {
+            // JS was behind a shade Pause/Resume action — push authoritative native state back to JS!
+            activity.pushNativeTimerToJs(app.timerStore.get().toJson().toString())
+            return
+        }
+        FocusTimerService.syncFromStore(activity.applicationContext, updated.active)
     }
 }

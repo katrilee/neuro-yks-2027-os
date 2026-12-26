@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="neuro_bg_dark">#131417</color>
-    <color name="neuro_surface_dark">#1B1D22</color>
-    <color name="neuro_bg_light">#F4F2EC</color>
-    <color name="neuro_gold">#D2B27C</color>
-    <color name="neuro_sage">#73B794</color>
+    <color name="notif_text_primary">#1C1B18</color>
+    <color name="notif_text_secondary">#5C5A52</color>
+    <color name="notif_gold">#9E7422</color>
+    <color name="notif_sage">#247551</color>
+    <color name="notif_progress_track">#22000000</color>
 </resources>

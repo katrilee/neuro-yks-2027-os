@@ -21,6 +21,8 @@ data class OutboxOp(
 )
 
 data class SyncSettings(
+    val cloudUrl: String,
+    val cloudKey: String,
     val lanUrl: String,
     val remoteUrl: String,
     val token: String,
@@ -29,6 +31,7 @@ data class SyncSettings(
     val keepScreenOn: Boolean,
     val lastSyncAt: String,
     val lastEndpoint: String,
+    val lastMode: String, // cloud | lan | ""
     val serverVersion: String,
 )
 
@@ -39,9 +42,7 @@ class LocalStore(private val context: Context) :
         File(context.filesDir, "media_cache").apply { mkdirs() }
     }
 
-    init {
-        setWriteAheadLoggingEnabled(true)
-    }
+    init { setWriteAheadLoggingEnabled(true) }
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -76,17 +77,13 @@ class LocalStore(private val context: Context) :
         )
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Non-destructive forward upgrades only
-        onCreate(db)
-    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = onCreate(db)
 
     fun seedIfNeeded() {
         val db = writableDatabase
-        val hasState = getCache("state") != null
         val assets = context.assets
 
-        if (!hasState) {
+        if (getCache("state") == null) {
             val seedFiles = mapOf(
                 "state" to "seed/state.json",
                 "radar" to "seed/radar.json",
@@ -99,23 +96,15 @@ class LocalStore(private val context: Context) :
             db.beginTransaction()
             try {
                 for ((key, assetPath) in seedFiles) {
-                    val raw = runCatching {
-                        assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }.getOrNull()
-                    if (!raw.isNullOrBlank()) {
-                        putCacheInternal(db, key, raw)
-                    }
+                    val raw = runCatching { assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() } }.getOrNull()
+                    if (!raw.isNullOrBlank()) putCacheInternal(db, key, raw)
                 }
                 val deckFiles = runCatching { assets.list("seed/deck") ?: emptyArray() }.getOrDefault(emptyArray())
                 for (fname in deckFiles) {
                     if (!fname.endsWith(".json")) continue
                     val did = fname.removeSuffix(".json")
-                    val raw = runCatching {
-                        assets.open("seed/deck/$fname").bufferedReader(Charsets.UTF_8).use { it.readText() }
-                    }.getOrNull()
-                    if (!raw.isNullOrBlank()) {
-                        putCacheInternal(db, "deck:$did", raw)
-                    }
+                    val raw = runCatching { assets.open("seed/deck/$fname").bufferedReader(Charsets.UTF_8).use { it.readText() } }.getOrNull()
+                    if (!raw.isNullOrBlank()) putCacheInternal(db, "deck:$did", raw)
                 }
                 db.setTransactionSuccessful()
             } finally {
@@ -123,39 +112,28 @@ class LocalStore(private val context: Context) :
             }
         }
 
-        // Seed default PC LAN endpoint & pairing token on first install only (preserves user edits on upgrade)
-        val defaultsRaw = runCatching {
-            assets.open("seed/mobile_defaults.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-        }.getOrNull()
+        val defaultsRaw = runCatching { assets.open("seed/mobile_defaults.json").bufferedReader(Charsets.UTF_8).use { it.readText() } }.getOrNull()
         val defaults = defaultsRaw?.let { runCatching { JSONObject(it) }.getOrNull() }
 
-        if (getSetting(KEY_DEVICE_ID).isBlank()) {
-            setSetting(KEY_DEVICE_ID, "android_" + UUID.randomUUID().toString().take(8))
+        if (getSetting(KEY_DEVICE_ID).isBlank()) setSetting(KEY_DEVICE_ID, "android_" + UUID.randomUUID().toString().take(8))
+        if (getSetting(KEY_DEVICE_NAME).isBlank()) setSetting(KEY_DEVICE_NAME, "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { "Android Telefon" })
+        // Populate cloud endpoint/key on first boot if unset (zero-IP 24/7 sync!)
+        val curCloud = getSetting(KEY_CLOUD_URL)
+        if (curCloud.isBlank()) {
+            defaults?.optString("cloud_url", "")?.takeIf { it.isNotBlank() }?.let { setSetting(KEY_CLOUD_URL, it) }
         }
-        if (getSetting(KEY_DEVICE_NAME).isBlank()) {
-            val model = "${Build.MANUFACTURER} ${Build.MODEL}".trim().ifBlank { "Android Telefon" }
-            setSetting(KEY_DEVICE_NAME, model)
-        }
-        if (getSetting(KEY_LAN_URL).isBlank()) {
-            val defLan = defaults?.optString("primary_lan_url", "").orEmpty()
-            if (defLan.isNotBlank()) setSetting(KEY_LAN_URL, defLan)
-        }
-        if (getSetting(KEY_REMOTE_URL).isBlank()) {
-            val defRemote = defaults?.optString("remote_url", "").orEmpty()
-            if (defRemote.isNotBlank()) setSetting(KEY_REMOTE_URL, defRemote)
+        if (getSetting(KEY_CLOUD_KEY).isBlank()) {
+            val k = defaults?.optString("student_key", "").orEmpty()
+                .ifBlank { defaults?.optString("arda_key", "").orEmpty() }
+            if (k.isNotBlank()) setSetting(KEY_CLOUD_KEY, k)
         }
         if (getSetting(KEY_TOKEN).isBlank()) {
-            val defTok = defaults?.optString("token", "").orEmpty()
-            if (defTok.isNotBlank()) setSetting(KEY_TOKEN, defTok)
+            defaults?.optString("token", "")?.takeIf { it.isNotBlank() }?.let { setSetting(KEY_TOKEN, it) }
         }
     }
 
     private fun putCacheInternal(db: SQLiteDatabase, key: String, value: String) {
-        val cv = ContentValues().apply {
-            put("k", key)
-            put("v", value)
-            put("updated_at", System.currentTimeMillis())
-        }
+        val cv = ContentValues().apply { put("k", key); put("v", value); put("updated_at", System.currentTimeMillis()) }
         db.insertWithOnConflict("kv_cache", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
@@ -165,9 +143,7 @@ class LocalStore(private val context: Context) :
         }
     }
 
-    fun putCache(key: String, value: String) {
-        putCacheInternal(writableDatabase, key, value)
-    }
+    fun putCache(key: String, value: String) = putCacheInternal(writableDatabase, key, value)
 
     fun applyBundle(bundle: JSONObject, overwriteState: Boolean) {
         val db = writableDatabase
@@ -175,15 +151,11 @@ class LocalStore(private val context: Context) :
         try {
             if (overwriteState) {
                 bundle.optJSONObject("state")?.let { putCacheInternal(db, "state", it.toString()) }
-                bundle.optString("version", "").takeIf { it.isNotBlank() }?.let {
-                    setSettingInternal(db, KEY_SERVER_VERSION, it)
-                }
+                bundle.optString("version", "").takeIf { it.isNotBlank() }?.let { setSettingInternal(db, KEY_SERVER_VERSION, it) }
             }
-            bundle.optJSONObject("radar")?.let { putCacheInternal(db, "radar", it.toString()) }
-            bundle.optJSONObject("mastery")?.let { putCacheInternal(db, "mastery", it.toString()) }
-            bundle.optJSONObject("decks")?.let { putCacheInternal(db, "decks", it.toString()) }
-            bundle.optJSONObject("books_toc")?.let { putCacheInternal(db, "books_toc", it.toString()) }
-            bundle.optJSONObject("auto_status")?.let { putCacheInternal(db, "auto_status", it.toString()) }
+            listOf("radar", "mastery", "decks", "books_toc", "auto_status").forEach { k ->
+                bundle.optJSONObject(k)?.let { putCacheInternal(db, k, it.toString()) }
+            }
             bundle.optJSONObject("deck_details")?.let { details ->
                 val keys = details.keys()
                 while (keys.hasNext()) {
@@ -199,12 +171,8 @@ class LocalStore(private val context: Context) :
 
     fun enqueueOp(clientOpId: String, path: String, bodyJson: String, createdAt: String) {
         val cv = ContentValues().apply {
-            put("client_op_id", clientOpId)
-            put("path", path)
-            put("body_json", bodyJson)
-            put("created_at", createdAt)
-            put("attempts", 0)
-            put("last_error", "")
+            put("client_op_id", clientOpId); put("path", path); put("body_json", bodyJson)
+            put("created_at", createdAt); put("attempts", 0); put("last_error", "")
         }
         writableDatabase.insertWithOnConflict("outbox_ops", null, cv, SQLiteDatabase.CONFLICT_IGNORE)
     }
@@ -215,19 +183,7 @@ class LocalStore(private val context: Context) :
             "SELECT id, client_op_id, path, body_json, created_at, attempts, last_error FROM outbox_ops ORDER BY id ASC LIMIT ?",
             arrayOf(limit.toString())
         ).use { c ->
-            while (c.moveToNext()) {
-                out.add(
-                    OutboxOp(
-                        id = c.getLong(0),
-                        clientOpId = c.getString(1),
-                        path = c.getString(2),
-                        bodyJson = c.getString(3),
-                        createdAt = c.getString(4),
-                        attempts = c.getInt(5),
-                        lastError = c.getString(6),
-                    )
-                )
-            }
+            while (c.moveToNext()) out.add(OutboxOp(c.getLong(0), c.getString(1), c.getString(2), c.getString(3), c.getString(4), c.getInt(5), c.getString(6)))
         }
         return out
     }
@@ -235,15 +191,7 @@ class LocalStore(private val context: Context) :
     fun getPendingOpsJson(limit: Int = 30): String {
         val arr = JSONArray()
         for (op in getPendingOps(limit)) {
-            arr.put(
-                JSONObject()
-                    .put("clientOpId", op.clientOpId)
-                    .put("path", op.path)
-                    .put("bodyJson", op.bodyJson)
-                    .put("createdAt", op.createdAt)
-                    .put("attempts", op.attempts)
-                    .put("lastError", op.lastError)
-            )
+            arr.put(JSONObject().put("clientOpId", op.clientOpId).put("path", op.path).put("bodyJson", op.bodyJson).put("createdAt", op.createdAt).put("attempts", op.attempts).put("lastError", op.lastError))
         }
         return arr.toString()
     }
@@ -259,9 +207,7 @@ class LocalStore(private val context: Context) :
         val db = writableDatabase
         db.beginTransaction()
         try {
-            for (id in opIds) {
-                db.delete("outbox_ops", "client_op_id = ?", arrayOf(id))
-            }
+            for (id in opIds) db.delete("outbox_ops", "client_op_id = ?", arrayOf(id))
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
@@ -269,17 +215,11 @@ class LocalStore(private val context: Context) :
     }
 
     fun markOpFailure(clientOpId: String, error: String) {
-        writableDatabase.execSQL(
-            "UPDATE outbox_ops SET attempts = attempts + 1, last_error = ? WHERE client_op_id = ?",
-            arrayOf(error.take(240), clientOpId)
-        )
+        writableDatabase.execSQL("UPDATE outbox_ops SET attempts = attempts + 1, last_error = ? WHERE client_op_id = ?", arrayOf(error.take(240), clientOpId))
     }
 
     private fun setSettingInternal(db: SQLiteDatabase, key: String, value: String) {
-        val cv = ContentValues().apply {
-            put("k", key)
-            put("v", value)
-        }
+        val cv = ContentValues().apply { put("k", key); put("v", value) }
         db.insertWithOnConflict("settings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
@@ -289,30 +229,29 @@ class LocalStore(private val context: Context) :
         }
     }
 
-    fun setSetting(key: String, value: String) {
-        setSettingInternal(writableDatabase, key, value)
-    }
+    fun setSetting(key: String, value: String) = setSettingInternal(writableDatabase, key, value)
 
-    fun getSettings(): SyncSettings {
-        return SyncSettings(
-            lanUrl = getSetting(KEY_LAN_URL).trim().trimEnd('/'),
-            remoteUrl = getSetting(KEY_REMOTE_URL).trim().trimEnd('/'),
-            token = getSetting(KEY_TOKEN).trim(),
-            deviceId = getSetting(KEY_DEVICE_ID, "android"),
-            deviceName = getSetting(KEY_DEVICE_NAME, "Android Telefon"),
-            keepScreenOn = getSetting(KEY_KEEP_SCREEN_ON, "0") == "1",
-            lastSyncAt = getSetting(KEY_LAST_SYNC_AT),
-            lastEndpoint = getSetting(KEY_LAST_ENDPOINT),
-            serverVersion = getSetting(KEY_SERVER_VERSION),
-        )
-    }
+    fun getSettings(): SyncSettings = SyncSettings(
+        cloudUrl = getSetting(KEY_CLOUD_URL).trim().trimEnd('/'),
+        cloudKey = getSetting(KEY_CLOUD_KEY).trim(),
+        lanUrl = getSetting(KEY_LAN_URL).trim().trimEnd('/'),
+        remoteUrl = getSetting(KEY_REMOTE_URL).trim().trimEnd('/'),
+        token = getSetting(KEY_TOKEN).trim(),
+        deviceId = getSetting(KEY_DEVICE_ID, "android"),
+        deviceName = getSetting(KEY_DEVICE_NAME, "Android Telefon"),
+        keepScreenOn = getSetting(KEY_KEEP_SCREEN_ON, "0") == "1",
+        lastSyncAt = getSetting(KEY_LAST_SYNC_AT),
+        lastEndpoint = getSetting(KEY_LAST_ENDPOINT),
+        lastMode = getSetting(KEY_LAST_MODE),
+        serverVersion = getSetting(KEY_SERVER_VERSION),
+    )
 
-    fun saveConnectionSettings(lanUrl: String, remoteUrl: String, token: String) {
+    fun saveConnectionSettings(cloudUrl: String, cloudKey: String, lanUrl: String, remoteUrl: String, token: String) {
+        setSetting(KEY_CLOUD_URL, cloudUrl.trim().trimEnd('/'))
+        if (cloudKey.isNotBlank()) setSetting(KEY_CLOUD_KEY, cloudKey.trim())
         setSetting(KEY_LAN_URL, lanUrl.trim().trimEnd('/'))
         setSetting(KEY_REMOTE_URL, remoteUrl.trim().trimEnd('/'))
-        if (token.isNotBlank()) {
-            setSetting(KEY_TOKEN, token.trim())
-        }
+        if (token.isNotBlank()) setSetting(KEY_TOKEN, token.trim())
     }
 
     fun getCachedMediaFile(bucket: String, fileName: String): File? {
@@ -329,26 +268,20 @@ class LocalStore(private val context: Context) :
         return runCatching {
             tmp.writeBytes(bytes)
             if (target.exists()) target.delete()
-            if (!tmp.renameTo(target)) {
-                tmp.copyTo(target, overwrite = true)
-                tmp.delete()
-            }
+            if (!tmp.renameTo(target)) { tmp.copyTo(target, overwrite = true); tmp.delete() }
             target
         }.getOrNull()
     }
 
-    fun isSafeSegment(seg: String): Boolean {
-        return seg.isNotBlank() &&
-            !seg.contains("..") &&
-            !seg.contains('/') &&
-            !seg.contains('\\') &&
-            !seg.contains('\u0000')
-    }
+    fun isSafeSegment(seg: String): Boolean =
+        seg.isNotBlank() && !seg.contains("..") && !seg.contains('/') && !seg.contains('\\') && !seg.contains('\u0000')
 
     companion object {
         private const val DB_NAME = "neuro_yks.db"
         private const val DB_VERSION = 1
 
+        const val KEY_CLOUD_URL = "cloud_url"
+        const val KEY_CLOUD_KEY = "cloud_key"
         const val KEY_LAN_URL = "lan_url"
         const val KEY_REMOTE_URL = "remote_url"
         const val KEY_TOKEN = "auth_token"
@@ -357,6 +290,7 @@ class LocalStore(private val context: Context) :
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_LAST_SYNC_AT = "last_sync_at"
         const val KEY_LAST_ENDPOINT = "last_endpoint"
+        const val KEY_LAST_MODE = "last_mode"
         const val KEY_SERVER_VERSION = "server_version"
     }
 }

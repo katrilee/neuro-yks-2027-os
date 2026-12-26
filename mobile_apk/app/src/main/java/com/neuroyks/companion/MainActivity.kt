@@ -2,12 +2,17 @@ package com.neuroyks.companion
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
@@ -36,8 +41,25 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
     private lateinit var webView: WebView
     private lateinit var rootContainer: android.widget.FrameLayout
     private lateinit var app: NeuroApp
+    private lateinit var otaUpdater: OtaUpdater
     private val askedNotifPerm = AtomicBoolean(false)
     private var webReady = false
+    private var pendingNotifAction: String? = null
+    private var timerReceiverRegistered = false
+    private val timerBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val stateJson = intent?.getStringExtra(FocusTimerService.EXTRA_STATE_JSON)
+                ?: app.timerStore.get().toJson().toString()
+            pushNativeTimerToJs(stateJson)
+        }
+    }
+    private val pollHandler = Handler(Looper.getMainLooper())
+    private val livePollRunnable = object : Runnable {
+        override fun run() {
+            if (webReady) app.syncManager.requestAsyncSync(forceFullPull = false)
+            pollHandler.postDelayed(this, LIVE_POLL_INTERVAL_MS)
+        }
+    }
 
     private val notifPermLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* graceful no-op */ }
@@ -49,6 +71,9 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
 
         app = application as NeuroApp
         app.syncManager.listener = this
+        otaUpdater = OtaUpdater(this, app.store).apply {
+            onEvent = { evJson -> emitOtaEvent(evJson) }
+        }
 
         webView = WebView(this).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -75,7 +100,7 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
 
         webView.addJavascriptInterface(
-            AndroidBridge(this, app.store, app.syncManager),
+            AndroidBridge(this, app.store, app.syncManager, otaUpdater),
             "AndroidBridge"
         )
 
@@ -125,9 +150,16 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 webReady = true
-                // Apply safe area insets & trigger non-blocking background PC sync
+                // Apply safe area insets & trigger non-blocking background sync + silent OTA check
                 view?.post { ViewCompat.requestApplyInsets(rootContainer) }
+                // Reconcile timer state from authoritative native store (handles shade Pause/Resume while killed)
+                val snap = app.timerStore.get()
+                if (snap.active) {
+                    pushNativeTimerToJs(snap.toJson().toString())
+                }
+                dispatchPendingNotifAction()
                 app.syncManager.requestAsyncSync(forceFullPull = false)
+                otaUpdater.checkAsync(manual = false)
             }
 
             override fun onReceivedError(
@@ -173,19 +205,92 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
             }
         })
 
+        captureNotifIntent(intent)
         webView.loadUrl("https://$LOCAL_HOST/index.html")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureNotifIntent(intent)
+        if (webReady) {
+            dispatchPendingNotifAction()
+        }
+    }
+
+    private fun captureNotifIntent(intent: Intent?) {
+        val action = intent?.getStringExtra(FocusTimerService.EXTRA_NOTIF_ACTION) ?: return
+        intent.removeExtra(FocusTimerService.EXTRA_NOTIF_ACTION)
+        if (action == "finish") {
+            val snap = app.timerStore.pauseForFinishFromNotification()
+            if (snap.active) {
+                FocusTimerService.syncFromStore(applicationContext, true)
+            }
+        }
+        pendingNotifAction = action
+    }
+
+    private fun dispatchPendingNotifAction() {
+        val action = pendingNotifAction ?: return
+        pendingNotifAction = null
+        val stateJson = app.timerStore.get().toJson().toString()
+        runOnUiThread {
+            if (!webReady) {
+                pendingNotifAction = action
+                return@runOnUiThread
+            }
+            val aQ = JSONObject.quote(action)
+            val sQ = JSONObject.quote(stateJson)
+            webView.evaluateJavascript(
+                "window.__neuroOnNotifAction && window.__neuroOnNotifAction($aQ, $sQ);",
+                null
+            )
+        }
+    }
+
+    fun pushNativeTimerToJs(stateJson: String) {
+        runOnUiThread {
+            if (!webReady) return@runOnUiThread
+            val sQ = JSONObject.quote(stateJson)
+            webView.evaluateJavascript(
+                "window.__neuroSyncNativeTimer && window.__neuroSyncNativeTimer($sQ);",
+                null
+            )
+        }
     }
 
     override fun onResume() {
         super.onResume()
         app.syncManager.listener = this
+        otaUpdater.onEvent = { evJson -> emitOtaEvent(evJson) }
+        if (!timerReceiverRegistered) {
+            val filter = IntentFilter(FocusTimerService.BROADCAST_TIMER_CHANGED)
+            ContextCompat.registerReceiver(
+                this,
+                timerBroadcastReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED
+            )
+            timerReceiverRegistered = true
+        }
+        pollHandler.removeCallbacks(livePollRunnable)
+        pollHandler.postDelayed(livePollRunnable, LIVE_POLL_INTERVAL_MS)
         if (webReady) {
+            val snap = app.timerStore.get()
+            if (snap.active) pushNativeTimerToJs(snap.toJson().toString())
+            dispatchPendingNotifAction()
             app.syncManager.requestAsyncSync(forceFullPull = false)
+            otaUpdater.checkAsync(manual = false)
         }
     }
 
     override fun onPause() {
         super.onPause()
+        pollHandler.removeCallbacks(livePollRunnable)
+        if (timerReceiverRegistered) {
+            runCatching { unregisterReceiver(timerBroadcastReceiver) }
+            timerReceiverRegistered = false
+        }
         // Flush active stopwatch state locally on backgrounding
         if (webReady) {
             runCatching {
@@ -195,6 +300,12 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
     }
 
     override fun onDestroy() {
+        pollHandler.removeCallbacks(livePollRunnable)
+        if (timerReceiverRegistered) {
+            runCatching { unregisterReceiver(timerBroadcastReceiver) }
+            timerReceiverRegistered = false
+        }
+        otaUpdater.onEvent = null
         if (app.syncManager.listener === this) {
             app.syncManager.listener = null
         }
@@ -351,7 +462,16 @@ class MainActivity : ComponentActivity(), SyncManager.Listener {
         }
     }
 
+    private fun emitOtaEvent(eventJson: String) {
+        runOnUiThread {
+            if (!webReady) return@runOnUiThread
+            val quoted = JSONObject.quote(eventJson)
+            webView.evaluateJavascript("window.__neuroOnOtaEvent && window.__neuroOnOtaEvent($quoted);", null)
+        }
+    }
+
     companion object {
         private const val LOCAL_HOST = "neuro-yks.local"
+        private const val LIVE_POLL_INTERVAL_MS = 45_000L
     }
 }

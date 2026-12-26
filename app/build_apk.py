@@ -41,12 +41,25 @@ ZULU_21 = Path(r"C:\Program Files\Zulu\zulu-21")
 sys.path.insert(0, str(APP_DIR))
 
 import auto_pipeline  # noqa: E402
+import cloud_sync  # noqa: E402
 import engine  # noqa: E402
 import mastery_engine  # noqa: E402
 import mobile_sync  # noqa: E402
 import pdf_radar  # noqa: E402
 import tablet_bridge  # noqa: E402
 import test_analysis_core  # noqa: E402
+
+
+def read_version_props() -> dict[str, str]:
+    p = APK_PROJ_DIR / "app" / "version.properties"
+    out = {"VERSION_CODE": "1", "VERSION_NAME": "1.2.0", "GITHUB_RELEASE_REPO": ""}
+    if p.exists():
+        for line in p.read_text(encoding="utf-8-sig").splitlines():
+            line = line.strip()
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip()
+    return out
 
 
 def write_json(path: Path, data: object) -> None:
@@ -91,7 +104,7 @@ def ensure_release_keystore() -> None:
         "-validity", "10000",
         "-storepass", password,
         "-keypass", password,
-        "-dname", "CN=NEURO-YKS 27, OU=Personal, O=NEURO-YKS, C=TR",
+        "-dname", "CN=NEURO-YKS 27, OU=Personal, O=Student, C=TR",
     ]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     SIGNING_PROPS.write_text(
@@ -139,8 +152,10 @@ def prepare_assets(include_all_media: bool = False, custom_lan_url: str | None =
         1,
     )
     # Inject mobile-bridge.js BEFORE icons.js and app.js
+    ver_props = read_version_props()
+    ver_name = ver_props["VERSION_NAME"]
     bridge_tags = (
-        f'  <script>window.__NEURO_MOBILE_APK__ = true; window.__NEURO_APP_VERSION__ = "1.0.0"; window.__NEURO_BUILT_AT__ = "{built_at}";</script>\n'
+        f'  <script>window.__NEURO_MOBILE_APK__ = true; window.__NEURO_APP_VERSION__ = "{ver_name}"; window.__NEURO_BUILT_AT__ = "{built_at}";</script>\n'
         '  <script src="/mobile-bridge.js"></script>\n'
         '  <script src="/icons.js"></script>'
     )
@@ -180,15 +195,23 @@ def prepare_assets(include_all_media: bool = False, custom_lan_url: str | None =
             write_json(seed_out / "deck" / f"{did}.json", {"ok": True, "deck": full_dk})
             deck_count += 1
 
-    # 6. Pre-populate PC LAN URL + pairing token for zero-friction home Wi-Fi pairing
+    # 6. Zero-IP Cloud-first defaults (phone-scoped student_key ONLY — NEVER admin_key!)
+    #    Leave primary_lan_url empty unless --lan-url is explicitly passed so DHCP IP drift never stalls sync.
     sync_cfg = mobile_sync.load_sync_cfg()
     lan_info = mobile_sync.get_lan_urls(mobile_sync.DEFAULT_PORT)
+    cc = cloud_sync.load_sync_cfg() or {}
+    student_key = cloud_sync.get_student_key(cc)
     defaults = {
-        "primary_lan_url": (custom_lan_url or lan_info["primary_lan_url"]).rstrip("/"),
-        "lan_urls": lan_info["lan_urls"],
+        "cloud_url": str(cc.get("sync_url") or "").rstrip("/"),
+        "student_key": student_key,
+        "primary_lan_url": (custom_lan_url or "").rstrip("/"),
+        "lan_urls": [],
         "remote_url": lan_info["remote_url"],
         "token": sync_cfg["token"],
         "built_at": built_at,
+        "version_name": ver_name,
+        "version_code": int(ver_props["VERSION_CODE"]),
+        "github_release_repo": ver_props["GITHUB_RELEASE_REPO"],
     }
     write_json(seed_out / "mobile_defaults.json", defaults)
 
@@ -202,8 +225,15 @@ def prepare_assets(include_all_media: bool = False, custom_lan_url: str | None =
 
     return {
         "built_at": built_at,
+        "version": f"{ver_name} ({ver_props['VERSION_CODE']})",
         "decks": deck_count,
-        "defaults": {**defaults, "token": defaults["token"][:6] + "…"},
+        "defaults": {
+            "cloud_url": defaults["cloud_url"],
+            "has_student_key": bool(defaults["student_key"]),
+            "primary_lan_url": defaults["primary_lan_url"],
+            "has_lan_token": bool(defaults["token"]),
+            "github_release_repo": defaults["github_release_repo"],
+        },
         "media": media_stats,
     }
 
