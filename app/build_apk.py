@@ -261,7 +261,7 @@ def run_gradle_build(build_type: str = "release") -> Path:
             if dst_src.exists():
                 shutil.rmtree(dst_src)
             shutil.copytree(src_sub / "src", dst_src)
-            for fname in ("build.gradle.kts", "proguard-rules.pro"):
+            for fname in ("build.gradle.kts", "proguard-rules.pro", "version.properties"):
                 if (src_sub / fname).exists():
                     shutil.copy2(src_sub / fname, dst_sub / fname)
         else:
@@ -288,6 +288,25 @@ def run_gradle_build(build_type: str = "release") -> Path:
     return OUTPUT_APK
 
 
+def verify_apk_badging(apk_path: Path, expected_code: int, expected_name: str) -> dict[str, object]:
+    """Hard gate: verifies compiled binary versionCode & versionName match version.properties."""
+    import re
+    sdk_bt = Path(os.environ.get("LOCALAPPDATA", "")) / "Android" / "Sdk" / "build-tools"
+    aapt2_list = sorted(sdk_bt.rglob("aapt2.exe"), reverse=True) if sdk_bt.exists() else []
+    if not aapt2_list:
+        return {"verified": False, "reason": "aapt2_not_found"}
+    proc = subprocess.run([str(aapt2_list[0]), "dump", "badging", str(apk_path)], capture_output=True, text=True)
+    m = re.search(r"package:\s+name='([^']+)'\s+versionCode='(\d+)'\s+versionName='([^']+)'", proc.stdout or "")
+    if not m:
+        raise RuntimeError("aapt2 dump badging parse failed!")
+    pkg, actual_code, actual_name = m.group(1), int(m.group(2)), m.group(3)
+    if actual_code != int(expected_code) or actual_name != str(expected_name):
+        raise RuntimeError(
+            f"APK VERSION MISMATCH! Expected {expected_name} ({expected_code}), got {actual_name} ({actual_code})"
+        )
+    return {"verified": True, "package": pkg, "version_code": actual_code, "version_name": actual_name}
+
+
 def main() -> None:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -300,12 +319,14 @@ def main() -> None:
 
     if not args.debug:
         ensure_release_keystore()
+    ver_props = read_version_props()
     asset_info = prepare_assets(include_all_media=args.all_media, custom_lan_url=args.lan_url)
     print(json.dumps({"step": "assets_ready", **asset_info}, ensure_ascii=False, indent=2))
     if args.assets_only:
         return
 
     out = run_gradle_build("debug" if args.debug else "release")
+    badging = verify_apk_badging(out, int(ver_props["VERSION_CODE"]), str(ver_props["VERSION_NAME"]))
     sha256 = hashlib.sha256(out.read_bytes()).hexdigest()
     size_mb = round(out.stat().st_size / (1024 * 1024), 2)
     print(json.dumps({
@@ -314,6 +335,7 @@ def main() -> None:
         "size_mb": size_mb,
         "sha256": sha256,
         "build_type": "debug" if args.debug else "release",
+        "badging": badging,
     }, ensure_ascii=False, indent=2))
 
 

@@ -67,8 +67,13 @@ class OtaUpdater(
                     )
                     return@execute
                 }
-                latestRelease = rel
-                val hasUpdate = rel.versionCode > BuildConfig.VERSION_CODE
+                val hasUpdate = isNewerRelease(
+                    remoteCode = rel.versionCode,
+                    remoteName = rel.versionName,
+                    localCode = BuildConfig.VERSION_CODE,
+                    localName = BuildConfig.VERSION_NAME,
+                )
+                latestRelease = if (hasUpdate) rel else null
                 emit(
                     JSONObject()
                         .put("type", if (hasUpdate) "available" else "up_to_date")
@@ -99,6 +104,16 @@ class OtaUpdater(
         val release = latestRelease
         if (release == null) {
             emit(JSONObject().put("type", "error").put("message", "Önce güncelleme kontrolü yap."))
+            return
+        }
+        if (!isNewerRelease(release.versionCode, release.versionName, BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)) {
+            latestRelease = null
+            emit(
+                JSONObject()
+                    .put("type", "up_to_date")
+                    .put("hasUpdate", false)
+                    .put("message", "Zaten güncel sürümü kullanıyorsun (v${BuildConfig.VERSION_NAME}).")
+            )
             return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
@@ -216,16 +231,17 @@ class OtaUpdater(
                 parseReleaseMetaJson(metaRaw, source = "github-api")?.let { return@runCatching it }
                 if (apkUrl.isBlank()) return@runCatching null
                 val tag = root.optString("tag_name", "").trim()
+                val versionName = tag.removePrefix("v").removePrefix("V")
                 val body = root.optString("body", "")
-                val explicitCode = Regex("""(?im)^VERSION_CODE\s*[:=]\s*(\d+)""").find(body)?.groupValues?.getOrNull(1)?.toIntOrNull()
-                val code = explicitCode ?: deriveVersionCode(tag)
-                if (code <= 0) return@runCatching null
-                val sha = Regex("""(?im)^SHA256\s*[:=]\s*([0-9a-fA-F]{64})""").find(body)?.groupValues?.getOrNull(1)?.lowercase().orEmpty()
+                val explicitCode = Regex("""(?im)^\s*[-*]*\s*\**VERSION_CODE\**\s*[:=]\s*(\d+)""").find(body)?.groupValues?.getOrNull(1)?.toIntOrNull()
+                val code = explicitCode ?: 0
+                if (code <= 0 && parseSemver(versionName) == null) return@runCatching null
+                val sha = Regex("""(?im)^\s*[-*]*\s*\**SHA256\**\s*[:=]\s*([0-9a-fA-F]{64})""").find(body)?.groupValues?.getOrNull(1)?.lowercase().orEmpty()
                 val cleanNotes = body.lines().filterNot {
-                    val t = it.trim()
+                    val t = it.trim().trimStart('-', '*').trim()
                     t.startsWith("VERSION_CODE", ignoreCase = true) || t.startsWith("SHA256", ignoreCase = true)
                 }.joinToString("\n").trim().ifBlank { root.optString("name", "Yeni sürüm ($tag)") }
-                RemoteReleaseInfo(code, tag.removePrefix("v").removePrefix("V"), cleanNotes, apkUrl, sha, "github-api")
+                RemoteReleaseInfo(code, versionName, cleanNotes, apkUrl, sha, "github-api")
             }.getOrNull()?.let { return it }
         }
 
@@ -250,11 +266,12 @@ class OtaUpdater(
         if (raw.isNullOrBlank()) return null
         val o = runCatching { JSONObject(raw.trimStart('\uFEFF').trim()) }.getOrNull() ?: return null
         val code = o.optInt("versionCode", 0)
+        val verName = o.optString("versionName", "$code").trim()
         val url = o.optString("apkDownloadUrl", "").trim()
-        if (code <= 0 || !url.startsWith("https://", ignoreCase = true)) return null
+        if ((code <= 0 && parseSemver(verName) == null) || !url.startsWith("https://", ignoreCase = true)) return null
         return RemoteReleaseInfo(
             versionCode = code,
-            versionName = o.optString("versionName", "$code").trim(),
+            versionName = verName,
             changelog = o.optString("changelog", "İyileştirmeler ve hata düzeltmeleri.").trim(),
             apkDownloadUrl = url,
             sha256Hex = o.optString("sha256Hex", "").trim().lowercase(),
@@ -262,11 +279,39 @@ class OtaUpdater(
         )
     }
 
-    private fun deriveVersionCode(tag: String): Int {
-        val m = Regex("""(\d+)\.(\d+)\.(\d+)""").find(tag) ?: return 0
-        return (m.groupValues[1].toIntOrNull() ?: 0) * 10_000 +
-            (m.groupValues[2].toIntOrNull() ?: 0) * 100 +
-            (m.groupValues[3].toIntOrNull() ?: 0)
+    private fun isNewerRelease(
+        remoteCode: Int,
+        remoteName: String,
+        localCode: Int,
+        localName: String,
+    ): Boolean {
+        val rVer = parseSemver(remoteName)
+        val lVer = parseSemver(localName)
+        if (rVer != null && lVer != null) {
+            val cmp = compareSemver(rVer, lVer)
+            if (cmp > 0) return true
+            if (cmp < 0) return false
+            if (remoteCode >= 10_000 && localCode < 10_000) return false
+            return remoteCode > localCode
+        }
+        if (remoteCode >= 10_000 && localCode < 10_000) return false
+        return remoteCode > localCode
+    }
+
+    private fun parseSemver(raw: String): IntArray? {
+        val clean = raw.trim().trimStart('v', 'V')
+        val m = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(clean) ?: return null
+        val major = m.groupValues[1].toIntOrNull() ?: return null
+        val minor = m.groupValues[2].toIntOrNull() ?: return null
+        val patch = m.groupValues[3].toIntOrNull() ?: return null
+        return intArrayOf(major, minor, patch)
+    }
+
+    private fun compareSemver(a: IntArray, b: IntArray): Int {
+        for (i in 0 until 3) {
+            if (a[i] != b[i]) return a[i].compareTo(b[i])
+        }
+        return 0
     }
 
     private fun httpGetText(
